@@ -1,0 +1,5 @@
+const { Pool } = require('pg')
+const { migrate, safeTarget, migrationMessage } = require('../db/migrate.cjs')
+const pool = new Pool({ connectionString: safeTarget() })
+migrate(pool).then(rows => console.log(JSON.stringify(rows)))
+  .catch(error => { console.error(migrationMessage(error)); process.exitCode = 1 }).finally(() => pool.end())

@@ -4,7 +4,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 
 export default function Privacy() {
-  const updated = '2024-01-01'
+  const updated = '2026-12-10'
 
   return (
     <>
@@ -32,35 +32,35 @@ export default function Privacy() {
 
             <section>
               <h2 className="text-white text-lg font-semibold mb-3">2. Data We Collect</h2>
-              <p className="mb-3">We collect personal data only when you actively submit the contact form:</p>
+              <p className="mb-3">The contact form collects the following information:</p>
               <ul className="list-disc pl-6 space-y-2">
                 <li><strong className="text-white">Name</strong> — to address you in a reply</li>
                 <li><strong className="text-white">Email address</strong> — to send you a reply</li>
                 <li><strong className="text-white">Message content</strong> — the message you wrote</li>
               </ul>
-              <p className="mt-3">We do <strong className="text-white">not</strong> collect any tracking data, browsing history, or analytics. We do not use advertising cookies or third-party trackers.</p>
+              <p className="mt-3">The application also processes administrator session records and temporary abuse-prevention identifiers. Hosting and media providers may process connection metadata; their settings and retention require separate review.</p>
             </section>
 
             <section>
               <h2 className="text-white text-lg font-semibold mb-3">3. How We Use Your Data</h2>
               <ul className="list-disc pl-6 space-y-2">
                 <li>To read and respond to your message</li>
-                <li>We do not sell, rent, or share your data with third parties</li>
+                <li>The website uses database, hosting and media services to provide its functionality</li>
                 <li>We do not use your email for marketing</li>
               </ul>
             </section>
 
             <section>
-              <h2 className="text-white text-lg font-semibold mb-3">4. Legal Basis (GDPR)</h2>
+              <h2 className="text-white text-lg font-semibold mb-3">4. Policy Information</h2>
               <p>
-                Under the General Data Protection Regulation (GDPR), we process your data based on your <strong className="text-white">explicit consent</strong> (Article 6(1)(a)) provided when you tick the consent checkbox and submit the contact form.
+                The owner must confirm the applicable legal basis, controller identity, privacy contact and request-handling procedure. This technical notice does not claim regulatory certification.
               </p>
             </section>
 
             <section>
               <h2 className="text-white text-lg font-semibold mb-3">5. Data Storage & Security</h2>
               <p>
-                Contact messages are stored in a PostgreSQL database hosted on <a href="https://neon.tech" target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">Neon</a> (EU/US regions). The database is password-protected and not publicly accessible. The website is hosted on <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">Vercel</a>.
+                Contact messages are stored in PostgreSQL for administrator review. Authentication restricts message management. The application integrates with Vercel hosting and Cloudinary media storage; actual provider regions, backup policies and account settings have not been verified by local development tests.
               </p>
             </section>
 
@@ -68,7 +68,7 @@ export default function Privacy() {
               <h2 className="text-white text-lg font-semibold mb-3">6. Cookies</h2>
               <p className="mb-3">This site uses one functional cookie:</p>
               <div className="border border-[var(--border)] rounded-lg overflow-hidden">
-                <table className="w-full text-sm">
+                <table tabIndex={0} aria-label="Cookies and local storage" className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-[var(--border)] bg-[var(--surface)]">
                       <th className="text-left text-[var(--muted)] text-xs font-mono px-4 py-3">Name</th>
@@ -94,31 +94,20 @@ export default function Privacy() {
 
             <section>
               <h2 className="text-white text-lg font-semibold mb-3">7. Your Rights (GDPR)</h2>
-              <p className="mb-3">If you are in the EU/UK, you have the right to:</p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li><strong className="text-white">Access</strong> — request a copy of your personal data</li>
-                <li><strong className="text-white">Erasure</strong> — request deletion of your data (&quot;right to be forgotten&quot;)</li>
-                <li><strong className="text-white">Rectification</strong> — request correction of inaccurate data</li>
-                <li><strong className="text-white">Withdraw consent</strong> — at any time; this does not affect prior processing</li>
-                <li><strong className="text-white">Portability</strong> — receive your data in a machine-readable format</li>
-                <li><strong className="text-white">Lodge a complaint</strong> — with your national data protection authority</li>
-              </ul>
-              <p className="mt-3">
-                To exercise any of these rights, use the contact form on the home page and reference &quot;GDPR request&quot; in your message.
-              </p>
+              <p>The administrator can delete individual contact messages. The owner must publish a confirmed privacy contact and a process for access, correction and deletion requests. Rights and procedures depend on the applicable law; submitting another message is not a verified identity-checking process.</p>
             </section>
 
             <section>
               <h2 className="text-white text-lg font-semibold mb-3">8. Data Retention</h2>
               <p>
-                Contact messages are retained until manually deleted by the site administrator, or upon a deletion request from you.
+                Contact messages remain stored until manually deleted or removed by an explicitly enabled retention task. Development supports a configurable 90-day proposal, but this is not a verified production retention schedule. Backup and provider-log retention are separate and require owner confirmation.
               </p>
             </section>
 
             <section>
               <h2 className="text-white text-lg font-semibold mb-3">9. Changes to This Policy</h2>
               <p>
-                We may update this policy. The &ldquo;Last updated&rdquo; date at the top will reflect any changes. Continued use of this site after changes means you accept the updated policy.
+                We may update this policy. The &ldquo;Last updated&rdquo; date at the top will reflect any changes. Material policy commitments require owner review before publication.
               </p>
             </section>
           </div>

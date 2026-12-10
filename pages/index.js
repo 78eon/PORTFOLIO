@@ -1,3 +1,7 @@
+import { WRITEUP_CATEGORIES } from '@/lib/content/contracts'
+import { publicPage } from '@/lib/publicPage'
+import { withAvailability } from '@/components/ContentAvailability'
+import { publicCertification } from '@/lib/certificationSecurity'
 import { dateOnly } from '@/lib/date'
 import { useState } from 'react'
 import Head from 'next/head'
@@ -11,23 +15,11 @@ import ContactForm from '@/components/home/ContactForm'
 import Icon from '@/components/Icon'
 import db from '@/lib/db'
 
-const CATEGORIES = [
-  'All',
-  'Web',
-  'Network',
-  'Malware',
-  'Forensics',
-  'CTF',
-  'Other',
-]
-const date = (value) =>
-  new Date(value).toLocaleDateString('en-US', {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-
-function Certification({ cert }) {
+import { humanLabel } from '@/lib/content/presentation'
+const CATEGORIES = ['All', ...WRITEUP_CATEGORIES]
+const date = value => new Date(value).toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'})
+function Certification({ cert: rawCert }) {
+  const cert = publicCertification(rawCert)
   const content = (
     <>
       <div className="cert-badge">
@@ -72,182 +64,30 @@ function Certification({ cert }) {
   )
 }
 
-export async function getStaticProps() {
-  const [{ rows: writeups }, { rows: certs }] = await Promise.all([
-    db.query(
-      'SELECT id, title, slug, category, lab_date, overview FROM writeups WHERE published = true ORDER BY lab_date DESC'
-    ),
-    db.query(
-      'SELECT * FROM certifications ORDER BY sort_order ASC, issue_date DESC'
-    ),
+async function loadPublicPage() {
+  const [labs,credentials,assessments,notes]=await Promise.all([
+    db.query('SELECT id,title,slug,category,lab_date,overview FROM writeups WHERE published=true ORDER BY lab_date DESC LIMIT 100'),
+    db.query('SELECT * FROM certifications ORDER BY sort_order ASC,issue_date DESC'),
+    db.query("SELECT slug,public_title AS title,public_summary AS summary,report_type FROM reports WHERE published=true AND classification='public' ORDER BY updated_at DESC LIMIT 3"),
+    db.query('SELECT slug,title,summary,note_date FROM notes WHERE published=true ORDER BY note_date DESC LIMIT 3'),
   ])
-  return {
-    props: {
-      writeups: writeups.map((r) => ({ ...r, lab_date: dateOnly(r.lab_date) })),
-      certifications: certs.map((r) => ({
-        ...r,
-        created_at: r.created_at?.toISOString() ?? null,
-        issue_date: dateOnly(r.issue_date) ?? null,
-        expiry_date: dateOnly(r.expiry_date) ?? null,
-      })),
-    },
-    revalidate: 60,
-  }
+  return {props:{writeups:labs.rows.map(r=>({...r,lab_date:dateOnly(r.lab_date)})),certifications:credentials.rows.map(publicCertification).map(r=>({...r,created_at:r.created_at?.toISOString()??null,issue_date:dateOnly(r.issue_date)??null,expiry_date:dateOnly(r.expiry_date)??null})),reports:assessments.rows,notes:notes.rows.map(r=>({...r,note_date:dateOnly(r.note_date)}))}}
 }
-
-export default function Home({ writeups, certifications }) {
-  const [filter, setFilter] = useState('All')
-  const visible =
-    filter === 'All' ? writeups : writeups.filter((w) => w.category === filter)
-  const topics = [...new Set(writeups.map((w) => w.category))].filter(
-    (c) => CATEGORIES.includes(c) && c !== 'Other' && c !== 'All'
-  )
-  return (
-    <>
-      <Head>
-        <title>NEON — Security Research & Field Notes</title>
-        <meta
-          name="description"
-          content="Cybersecurity student exploring systems through practical labs, CTF writeups, vulnerability research, and documented investigations."
-        />
-      </Head>
-      <SiteHeader home />
-      <main id="main-content" tabIndex={-1}>
-        <Hero />
-        <CyberExplorer writeups={writeups} />
-        <section
-          id="featured"
-          className="shell section featured-section"
-          aria-labelledby="featured-heading"
-        >
-          <div className="section-heading">
-            <div>
-              <h2 id="featured-heading">Inside the research.</h2>
-              <p>
-                Practical work. Documented from first question to final finding.
-              </p>
-            </div>
-            <a href="#research" className="text-link">
-              All research <Icon name="diagonal" size={16} />
-            </a>
-          </div>
-          {writeups.length ? (
-            <div className="featured-grid">
-              <WriteupCard writeup={writeups[0]} featured />
-              <aside className="research-note">
-                <span className="note-mark" aria-hidden="true">
-                  “
-                </span>
-                <p>
-                  The most useful part of a lab is understanding <em>why</em> it
-                  worked.
-                </p>
-                <div>
-                  <span>THE APPROACH</span>
-                  <p>
-                    Explore the system.
-                    <br />
-                    Follow the evidence.
-                    <br />
-                    Document the learning.
-                  </p>
-                </div>
-                <Link href="/notes" className="text-link">
-                  Open the learning notes <Icon />
-                </Link>
-              </aside>
-            </div>
-          ) : (
-            <div className="empty-state">
-              <h3>The notebook is open.</h3>
-              <p>
-                Research writeups will appear here as they are published. In the
-                meantime, explore the learning notes.
-              </p>
-              <Link href="/notes" className="text-link">
-                Read the notes <Icon />
-              </Link>
-            </div>
-          )}
-        </section>
-        <section
-          id="research"
-          className="shell section archive-section"
-          aria-labelledby="research-heading"
-        >
-          <div className="section-heading">
-            <div>
-              <h2 id="research-heading">
-                The research archive<span className="heading-dot">.</span>
-              </h2>
-              <p>Labs, investigations, and lessons worth keeping.</p>
-            </div>
-            <span className="archive-count">
-              {String(writeups.length).padStart(2, '0')} PUBLISHED WRITEUPS
-            </span>
-          </div>
-          <div
-            className="filter-bar"
-            role="group"
-            aria-label="Filter research by category"
-          >
-            {CATEGORIES.map((category) => (
-              <button
-                type="button"
-                key={category}
-                aria-pressed={filter === category}
-                onClick={() => setFilter(category)}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-          <p className="sr-only" role="status" aria-live="polite">
-            {visible.length} {filter === 'All' ? '' : filter} writeups shown.
-          </p>
-          {visible.length ? (
-            <div className="research-grid">
-              {visible.map((w) => (
-                <WriteupCard key={w.id} writeup={w} />
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <h3>
-                {writeups.length
-                  ? `No ${filter} writeups yet.`
-                  : 'Research is in progress.'}
-              </h3>
-              <p>
-                {writeups.length
-                  ? 'Try another category to explore the archive.'
-                  : 'New investigations will appear here when published.'}
-              </p>
-              {filter !== 'All' && (
-                <button className="text-link" onClick={() => setFilter('All')}>
-                  Show all research <Icon />
-                </button>
-              )}
-            </div>
-          )}
-        </section>
-        {topics.length > 0 && (
-          <section className="topics-section">
-            <div className="shell topics-inner">
-              <h2>Areas of exploration</h2>
-              <div>
-                {topics.map((topic) => (
-                  <span key={topic}>{topic}</span>
-                ))}
-              </div>
-              <p>
-                Topics from the published research.
-                <br />
-                Always learning, always questioning.
-              </p>
-            </div>
-          </section>
-        )}
+export const getServerSideProps=publicPage(loadPublicPage)
+function Home({writeups,certifications,reports=[],notes=[]}) {
+  const [filter,setFilter]=useState('All')
+  const visible=(filter==='All'?writeups:writeups.filter(w=>w.category===filter)).slice(0,6)
+  return <><Head><title>NEON — Security Labs, Assessments &amp; Field Notes</title><meta name="description" content="An independent cybersecurity laboratory documenting practical experiments, security assessments and technical field notes."/></Head><SiteHeader home/><main id="main-content" tabIndex={-1}>
+    <Hero/>
+    <section id="research" className="shell section home-fieldwork" aria-labelledby="research-heading"><span id="featured"/>
+      <div className="section-heading"><div><h2 id="research-heading">From the laboratory.</h2><p>Practical exercises. Clear scope. Evidence worth keeping.</p></div><Link href="/labs" className="text-link">Browse all labs <Icon name="diagonal" size={16}/></Link></div>
+      <div className="filter-bar" role="group" aria-label="Filter research by category">{CATEGORIES.map(category=><button type="button" key={category} aria-pressed={filter===category} onClick={()=>setFilter(category)}>{category}</button>)}</div>
+      <p className="sr-only" role="status">{visible.length} writeups shown.</p>
+      {visible.length?<div className="home-lab-list research-grid">{visible.map(w=><WriteupCard key={w.id} writeup={w}/>)}</div>:<div className="empty-state"><h3>{writeups.length?`No ${filter} writeups yet.`:'The laboratory notebook is open.'}</h3><p>{writeups.length?'Try another category to explore the archive.':'Completed writeups appear here only after publication. Explore the educational Knowledge Lab below.'}</p>{filter!=='All'&&<button className="text-link" onClick={()=>setFilter('All')}>Show all research <Icon/></button>}</div>}
+    </section>
+    {reports.length>0&&<section className="shell section journal-section"><div className="section-heading"><div><h2>Published assessments.</h2><p>Public editions, with scope and limitations intact.</p></div><Link className="text-link" href="/reports">All reports <Icon name="diagonal" size={16}/></Link></div><div className="journal-list">{reports.map(report=><article key={report.slug} className="journal-entry"><p className="entry-kind">{humanLabel(report.report_type)}</p><div><h3><Link href={'/reports/'+report.slug}>{report.title}</Link></h3><p>{report.summary}</p></div><Link className="entry-open" href={'/reports/'+report.slug} aria-label={'Read '+report.title}><Icon name="diagonal"/></Link></article>)}</div></section>}
+    <CyberExplorer writeups={writeups}/>
+    {notes.length>0&&<section className="shell section journal-section"><div className="section-heading"><div><h2>Notes from the field.</h2><p>The concepts and commands behind the practical work.</p></div><Link href="/notes" className="text-link">All Field Notes <Icon name="diagonal" size={16}/></Link></div><div className="journal-list">{notes.map(note=><article key={note.slug} className="journal-entry"><p className="entry-kind">{date(note.note_date)}</p><div><h3><Link href={'/notes/'+note.slug}>{note.title}</Link></h3><p>{note.summary}</p></div><Link className="entry-open" href={'/notes/'+note.slug} aria-label={'Read '+note.title}><Icon name="diagonal"/></Link></article>)}</div></section>}
         {certifications.length > 0 && (
           <section
             className="shell section"
@@ -323,8 +163,6 @@ export default function Home({ writeups, certifications }) {
             <ContactForm />
           </div>
         </section>
-      </main>
-      <SiteFooter />
-    </>
-  )
+</main><SiteFooter/></>
 }
+export default withAvailability(Home)

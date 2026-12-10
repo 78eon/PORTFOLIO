@@ -1,3 +1,4 @@
+import { adminRequest } from '@/lib/adminRequest'
 import { dateOnly } from '@/lib/date'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -9,7 +10,7 @@ import { checkAuth } from '@/lib/authGuard'
 const CATEGORIES = ['Web', 'Network', 'Malware', 'Forensics', 'CTF', 'Other']
 
 export async function getServerSideProps({ req }) {
-  if (!checkAuth(req)) return { redirect: { destination: '/login', permanent: false } }
+  if (!(await checkAuth(req))) return { redirect: { destination: '/login', permanent: false } }
   const [{ rows: writeups }, { rows: msgRows }] = await Promise.all([
     db.query('SELECT id, title, category, lab_date, published, slug FROM writeups ORDER BY lab_date DESC'),
     db.query('SELECT COUNT(*) FROM contacts WHERE read = false'),
@@ -28,49 +29,51 @@ export async function getServerSideProps({ req }) {
 
 export default function AdminDashboard({ writeups, unreadMessages, adminPath }) {
   const router = useRouter()
+  const [error, setError] = useState('')
   const [deleting, setDeleting] = useState(null)
   const [editingCat, setEditingCat] = useState(null)
 
   async function handleCategoryChange(id, category) {
-    setEditingCat(id)
-    await fetch(`/api/writeups/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ category }),
-    })
-    setEditingCat(null)
-    router.replace(router.asPath)
+    try { setError('')
+      setEditingCat(id)
+      await adminRequest(`/api/writeups/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category }),
+      })
+      setEditingCat(null)
+      router.replace(router.asPath)
+    } catch (error) { setError(error.message) } finally { setDeleting(null); setEditingCat(null) }
   }
 
   async function handleDelete(id, title) {
-    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return
-    setDeleting(id)
-    await fetch(`/api/writeups/${id}`, { method: 'DELETE' })
-    setDeleting(null)
-    router.replace(router.asPath)
+    try { setError('')
+      if (!confirm(`Delete "${title}"? This cannot be undone.`)) return
+      setDeleting(id)
+      await adminRequest(`/api/writeups/${id}`, { method: 'DELETE' })
+      setDeleting(null)
+      router.replace(router.asPath)
+    } catch (error) { setError(error.message) } finally { setDeleting(null) }
   }
 
   async function handleLogout() {
-    document.cookie = 'admin_session=; Max-Age=0; Path=/'
-    router.push('/login')
+    try {
+      const response = await fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      if (!response.ok) throw new Error('Logout failed')
+      router.push('/login')
+    } catch { window.alert('Logout failed. Please try again.') }
   }
 
   return (
     <>
-      <Head><title>Admin — Portfolio</title></Head>
+      <Head><title>Publishing Studio — NEON</title></Head>
       <div className="admin-surface min-h-screen bg-[var(--background)] text-white">
         <header className="border-b border-[var(--border)] px-6 py-4 flex items-center justify-between">
           <div>
             <Link href="/" className="text-[var(--accent)] font-mono text-sm hover:underline">← Public Site</Link>
-            <h1 className="text-white text-xl font-bold mt-1">Admin Dashboard</h1>
+            <h1 className="text-white text-xl font-bold mt-1">Laboratory publishing</h1>
           </div>
           <div className="flex items-center gap-3 flex-wrap justify-end">
-            <Link href={`/${adminPath}/tags`} className="border border-[var(--border)] text-[var(--secondary)] text-sm px-4 py-2 rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors">
-              Tags
-            </Link>
-            <Link href={`/${adminPath}/certifications`} className="border border-[var(--border)] text-[var(--secondary)] text-sm px-4 py-2 rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors">
-              Certifications
-            </Link>
             <Link href={`/${adminPath}/messages`} className="relative border border-[var(--border)] text-[var(--secondary)] text-sm px-4 py-2 rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors">
               Messages
               {unreadMessages > 0 && (
@@ -78,9 +81,6 @@ export default function AdminDashboard({ writeups, unreadMessages, adminPath }) 
                   {unreadMessages}
                 </span>
               )}
-            </Link>
-            <Link href={`/${adminPath}/notes`} className="border border-[var(--border)] text-[var(--secondary)] text-sm px-4 py-2 rounded hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors">
-              Notes
             </Link>
             <Link href={`/${adminPath}/new`} className="bg-[var(--accent)] text-black font-bold text-sm px-4 py-2 rounded hover:bg-[var(--accent-hover)] transition-colors">
               + New Writeup
@@ -92,6 +92,8 @@ export default function AdminDashboard({ writeups, unreadMessages, adminPath }) 
         </header>
 
         <main id="main-content" tabIndex={-1} className="max-w-6xl mx-auto px-6 py-8">
+<nav aria-label="Publishing studio" className="studio-shortcuts"><Link href={`/${adminPath}/reports`}>Reports and findings</Link><Link href="/labs">Public labs</Link></nav>
+          {error && <p role="alert">{error}</p>}
           {writeups.length === 0 ? (
             <div className="text-center py-20">
               <p className="text-[var(--muted)] font-mono mb-4">No writeups yet.</p>

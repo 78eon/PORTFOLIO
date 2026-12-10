@@ -227,14 +227,14 @@ h1, h2, h3, h4, h5, h6, .brand {
   --font-technical: 'Space Grotesk', sans-serif;
   --font-code: 'JetBrains Mono', monospace;
   color-scheme: dark;
-  --background: #090F1D;
-  --surface: #111D2E;
-  --surface-secondary: #1A2A3D;
+  --background: #0d1521;
+  --surface: #152130;
+  --surface-secondary: #1d2c3d;
   --foreground: #EDF3FA;
   --secondary: #B1BFD0;
   --muted: #94A6BA;
-  --accent: #8DD9FA;
-  --accent-hover: #B4E8FF;
+  --accent: #a5dfc8;
+  --accent-hover: #c3eddd;
   --cyan: #79d9e8;
   --border: #2A4057;
   --border-strong: #4C7591;
@@ -2019,4 +2019,13 @@ pre :is(strong, b), code :is(strong, b) { font-weight: 600; }
 .reading-surface .category-badge {
   font-family: var(--font-primary);
   font-weight: 600;
+}
+
+/* Saved report printing does not change screen design or access control. */
+@media print {
+  .report-document { color: #000; background: #fff; max-width: none; padding: 0; }
+  .report-document section { break-inside: auto; }
+  .report-document h2, .report-document h3 { break-after: avoid; }
+  .report-document .markdown-body { color: #000; }
+  .report-document pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }

@@ -1,3 +1,5 @@
+import { publicPage } from '@/lib/publicPage'
+import { withAvailability } from '@/components/ContentAvailability'
 import { dateOnly } from '@/lib/date'
 import SiteHeader from '@/components/layout/SiteHeader'
 import SiteFooter from '@/components/layout/SiteFooter'
@@ -34,7 +36,7 @@ function fmtDate(iso) {
 
 const CATS = ['All', 'Networking', 'Tool', 'Algorithm', 'Protocol', 'Security', 'OS', 'Other']
 
-export async function getStaticProps() {
+async function loadPublicPage() {
   const { rows } = await db.query(
     'SELECT id, title, slug, note_date, category, summary, content FROM notes WHERE published = true ORDER BY note_date DESC'
   )
@@ -46,11 +48,12 @@ export async function getStaticProps() {
         readMins: readingTime((r.content || '') + ' ' + (r.summary || '')),
       })),
     },
-    revalidate: 60,
   }
 }
 
-export default function NotesIndex({ notes }) {
+export const getServerSideProps = publicPage(loadPublicPage)
+
+function NotesIndex({ notes }) {
   const [filter, setFilter] = useState('All')
   const visible = filter === 'All' ? notes : notes.filter(n => n.category === filter)
   const [featured, ...rest] = visible
@@ -58,7 +61,7 @@ export default function NotesIndex({ notes }) {
   return (
     <>
       <Head>
-        <title>Learning Notes — Security Research</title>
+        <title>Field Notes — NEON</title>
         <meta name="description" content="Deep dives into tools, protocols, algorithms, and cybersecurity concepts." />
       </Head>
 
@@ -69,9 +72,9 @@ export default function NotesIndex({ notes }) {
         <main id="main-content" tabIndex={-1} className="max-w-7xl mx-auto px-6 py-12">
 
           {/* Page header */}
-          <div className="mb-10">
+          <div className="archive-heading notes-heading">
             <h1 className="text-4xl md:text-5xl font-black mb-3">
-              Learning <span className="gradient-text">Notes</span>
+              Field Notes
             </h1>
             <p className="text-[var(--muted)] text-base max-w-lg">
               Deep dives into cybersecurity tools, network protocols, algorithms, and concepts — documented while learning.
@@ -181,3 +184,5 @@ export default function NotesIndex({ notes }) {
     </>
   )
 }
+
+export default withAvailability(NotesIndex)

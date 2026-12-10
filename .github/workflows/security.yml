@@ -1,0 +1,70 @@
+name: Security assurance
+on:
+  pull_request:
+  push:
+    branches: [main, 'security/**']
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  supply-chain:
+    name: Secrets dependencies and workflow policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.21.0
+          cache: npm
+      - run: npm ci
+      - run: npm run qa:tools
+      - name: Validate workflows
+        run: .qa/tools/actionlint -shellcheck= -pyflakes=
+      - run: npm run test:assurance
+      - run: npm run test:secrets -- --history
+      - run: npm run security:audit
+      - run: npm sbom --sbom-format=cyclonedx --omit=dev > .qa/results/sbom.cdx.json
+      - name: Prepare safe evidence
+        if: always()
+        run: node scripts/qa/artifacts.cjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: security-summary
+          path: .qa/artifacts/*.json
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+  codeql:
+    name: CodeQL security extended
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@89716f1c7b395d312f59b6b513cd0a36c87abca5 # reviewed v4 reference
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          config-file: .github/codeql/config.yml
+      - uses: github/codeql-action/analyze@89716f1c7b395d312f59b6b513cd0a36c87abca5
+        with:
+          output: ${{ runner.temp }}/neon-codeql
+      - name: Block high severity results
+        env:
+          CODEQL_RESULTS: ${{ runner.temp }}/neon-codeql
+        run: node scripts/qa/codeql-gate.cjs "$CODEQL_RESULTS"

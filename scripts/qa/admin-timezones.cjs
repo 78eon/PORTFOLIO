@@ -1,3 +1,5 @@
+require('../qa/environment.cjs').verify()
+if(new URL(process.env.QA_BASE_URL).port!=='3100')throw Error('Legacy suite requires owned QA_PORT=3100 fixture server; not part of current CI')
 const { chromium } = require('playwright')
 const fs = require('node:fs')
 if (process.env.QA_DISPOSABLE !== '1' || !process.env.QA_PASSWORD)

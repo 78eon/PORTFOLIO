@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import Icon from '@/components/Icon'
 
 const links = [
-  ['Explore', '/#cyber-explorer'],
-  ['Research', '/#research'],
-  ['Notes', '/notes'],
+  ['Labs', '/labs'],
+  ['Reports', '/reports'],
+  ['Knowledge Lab', '/#cyber-explorer'],
+  ['Field Notes', '/notes'],
   ['About', '/#about'],
   ['Contact', '/#contact'],
 ]
 export default function SiteHeader({ home = false }) {
+  const { pathname } = useRouter()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
   const header = useRef(null)
@@ -52,13 +55,13 @@ export default function SiteHeader({ home = false }) {
           }
         }}
       >
-        <Link href="/" className="brand" aria-label="NEON home" onClick={close}>
+        <Link href="/" className="brand" onClick={close}>
           <span className="brand-symbol" aria-hidden="true">
             N
           </span>{' '}
-          NEON<span className="brand-period">.</span>
+          NEON<span className="brand-period">.</span><span className="sr-only"> home</span>
         </Link>
-        <span className="header-caption">Security research & field notes</span>
+        <span className="header-caption">Labs, assessments & field notes</span>
         <button
           ref={toggle}
           type="button"
@@ -79,9 +82,9 @@ export default function SiteHeader({ home = false }) {
             <Link
               key={label}
               href={home && href.startsWith('/#') ? href.slice(1) : href}
-              className={active === href.split('#')[1] ? 'is-active' : ''}
+              className={active === href.split('#')[1] || pathname === href || href==='/reports'&&pathname.startsWith('/reports/') || href==='/labs'&&pathname.startsWith('/writeups/') || href==='/notes'&&pathname.startsWith('/notes/') ? 'is-active' : ''}
               aria-current={
-                active === href.split('#')[1] ? 'location' : undefined
+                (pathname === href || href==='/reports'&&pathname.startsWith('/reports/') || href==='/labs'&&pathname.startsWith('/writeups/') || href==='/notes'&&pathname.startsWith('/notes/')) ? 'page' : active === href.split('#')[1] ? 'location' : undefined
               }
               onClick={close}
             >

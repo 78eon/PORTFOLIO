@@ -35,6 +35,7 @@ export default function ImageLightbox({ images }) {
             className="group overflow-hidden rounded-lg border border-[var(--border)] hover:border-[var(--accent)] text-left"
           >
             <img
+              referrerPolicy="no-referrer"
               src={shot.url}
               alt={shot.description || `Screenshot ${i + 1}`}
               loading="lazy"
@@ -73,6 +74,7 @@ export default function ImageLightbox({ images }) {
               <Icon name="close" />
             </button>
             <img
+              referrerPolicy="no-referrer"
               src={active.url}
               alt={active.description || 'Research screenshot'}
             />

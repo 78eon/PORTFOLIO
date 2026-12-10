@@ -74,6 +74,7 @@ async function profile(page, label) {
   fs.mkdirSync(output, { recursive: true })
   fs.mkdirSync('.impeccable/review/webgl', { recursive: true })
   const browser = await chromium.launch({
+    executablePath: process.env.QA_CHROMIUM_PATH,
     args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
   })
   const context = await browser.newContext({
@@ -289,7 +290,7 @@ async function profile(page, label) {
   )
   await page
     .locator('#primary-navigation')
-    .getByRole('link', { name: 'Notes', exact: true })
+    .getByRole('link', { name: 'Field Notes', exact: true })
     .click()
   await page.waitForURL('**/notes')
   await page.waitForTimeout(200)
