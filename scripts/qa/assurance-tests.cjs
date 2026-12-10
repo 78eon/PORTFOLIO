@@ -39,6 +39,15 @@ test('workflows pin executable actions and avoid privileged PR execution or prod
  }
 })
 
+test('publication branch runs CI and security while its automatic Vercel Git deployments are disabled',()=>{
+ const config=JSON.parse(fs.readFileSync('vercel.json','utf8'))
+ assert.deepEqual(config.git.deploymentEnabled,{'release/neon-public-v1':false})
+ for(const file of ['ci.yml','security.yml']){
+  const source=fs.readFileSync(path.join('.github/workflows',file),'utf8')
+  assert.match(source,/push:\n    branches: \[main, 'security\/\*\*', 'release\/neon-public-v1'\]/)
+ }
+})
+
 test('artifact exporter discards raw logs, credentials and unapproved metadata',()=>{
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'neon-artifacts-')),source=path.join(temp,'results'),target=path.join(temp,'artifacts')
  fs.mkdirSync(source)

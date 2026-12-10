@@ -19,3 +19,14 @@ record previous deployment/source/schema/config versions and approve data prefli
 migration/configuration changes and release separately. Application rollback does not
 reverse schema or deletions; choose a schema-compatible secure version or forward repair.
 No automatic down migration is provided. Recheck authentication/publication after recovery.
+
+## Source-only publication branch
+
+vercel.json disables automatic Vercel Git deployments for the exact branch
+release/neon-public-v1 using git.deploymentEnabled. Other branches retain defaults.
+This is not access control and does not prevent manual/CLI/other integration deployments.
+Before authorising publication, the owner must inspect every linked Vercel project,
+confirm this file is loaded from the configured root, production branch differs,
+preview/environment inheritance is understood and no competing automation deploys it.
+The documented Git restriction is prepared locally, not verified against hosted settings.
+See https://vercel.com/docs/project-configuration/git-configuration .

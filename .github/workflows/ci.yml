@@ -2,7 +2,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, 'security/**']
+    branches: [main, 'security/**', 'release/neon-public-v1']
   workflow_dispatch:
 permissions:
   contents: read

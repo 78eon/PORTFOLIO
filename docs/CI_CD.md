@@ -1,9 +1,11 @@
 # Continuous assurance
 
-CI runs on pull requests and main/security branch pushes; security assurance adds scheduled
+CI runs on pull requests and main/security branch pushes plus the exact
+release/neon-public-v1 branch; security assurance adds scheduled
 checks and CodeQL security-extended analysis. Extended browser/recovery QA runs by manual
-dispatch, schedule and selected main changes. A release/* push alone does not match the
-current branch push filters: approve explicit dispatch or a PR separately if required.
+dispatch, schedule and selected main changes. After separately approved publication,
+the exact release branch push starts fast CI and security/CodeQL without a PR or main
+merge. Other release branches are not newly enabled. Hosted execution remains unverified.
 No workflow deploys the application; hosting Git integration may act independently.
 
 Actions are SHA-pinned, repository permissions read-only by default, privileged PR events
