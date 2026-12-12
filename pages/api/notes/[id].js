@@ -3,14 +3,20 @@ import { checkAuth } from '@/lib/authGuard'
 
 export default async function handler(req, res) {
   const { id } = req.query
+  const authorized = checkAuth(req)
 
   if (req.method === 'GET') {
-    const { rows } = await db.query('SELECT * FROM notes WHERE id = $1', [id])
+    const { rows } = authorized
+      ? await db.query('SELECT * FROM notes WHERE id = $1', [id])
+      : await db.query(
+        'SELECT * FROM notes WHERE id = $1 AND published = true',
+        [id]
+      )
     if (!rows.length) return res.status(404).json({ error: 'Not found' })
     return res.json(rows[0])
   }
 
-  if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+  if (!authorized) return res.status(401).json({ error: 'Unauthorized' })
 
   if (req.method === 'PATCH') {
     const { title, note_date, category, summary, content, examples, tools_used, refs, published } = req.body
