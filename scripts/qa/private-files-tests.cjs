@@ -40,13 +40,13 @@ test('private reads reject symlinks, public permissions and directories', () => 
 }))
 
 test('replacing a pathname after open cannot substitute validated file contents', () => fixture(root => {
-  const file = path.join(root, 'descriptor.json')
+  const file = path.join(root, 'descriptor.json'), replacement = path.join(root, 'replacement.json')
   fs.writeFileSync(file, 'original synthetic descriptor', { mode: 0o600 })
+  fs.writeFileSync(replacement, 'replacement content', { mode: 0o600, flag: 'wx' })
   const original = fs.fstatSync
   fs.fstatSync = function (fd, ...options) {
     const stat = original(fd, ...options)
-    fs.renameSync(file, file + '.opened')
-    fs.writeFileSync(file, 'replacement content', { mode: 0o600, flag: 'wx' })
+    fs.renameSync(replacement, file)
     return stat
   }
   try { assert.equal(readPrivateFile(file), 'original synthetic descriptor') }
@@ -54,11 +54,12 @@ test('replacing a pathname after open cannot substitute validated file contents'
 }))
 
 test('logs are read through the original open descriptor, not a replaced path', () => fixture(root => {
-  const file = path.join(root, 'check.log'), fd = fs.openSync(file, 'wx+', 0o600)
+  const file = path.join(root, 'check.log'), replacement = path.join(root, 'replacement.log')
+  fs.writeFileSync(replacement, 'substitute log', { mode: 0o600, flag: 'wx' })
+  const fd = fs.openSync(file, 'wx+', 0o600)
   try {
     fs.writeSync(fd, 'original log')
-    fs.renameSync(file, file + '.original')
-    fs.writeFileSync(file, 'substitute log', { mode: 0o600, flag: 'wx' })
+    fs.renameSync(replacement, file)
     assert.equal(readOpenLog(fd), 'original log')
     assert.throws(() => fs.openSync(file, 'wx+', 0o600))
   } finally { fs.closeSync(fd) }
