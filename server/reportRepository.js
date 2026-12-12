@@ -5,7 +5,7 @@ import { reportInput,reportRequest } from './reportValidation'
 import { httpError } from '../lib/api/errors'
 export function publicReport(row) {
  if(!row?.published || row.classification!=='public')return null
- return {id:row.id,slug:row.slug,title:row.public_title,summary:row.public_summary,report_type:row.report_type,sections:row.public_sections,findings:row.public_findings,tags:row.tags,published_at:row.published_at,updated_at:row.updated_at}
+ return {id:row.id,slug:row.slug,title:row.public_title,summary:row.public_summary,report_type:row.report_type,sections:row.public_sections,ecosystem_ids:row.public_ecosystem_ids||[],findings:row.public_findings,tags:row.tags,published_at:row.published_at,updated_at:row.updated_at}
 }
 export async function saveReport(input,id=null) {
  reportRequest(input)
@@ -30,12 +30,12 @@ export async function saveReport(input,id=null) {
    const related=await client.query('SELECT id FROM writeups WHERE id=ANY($1::uuid[])',[data.related_writeups])
    if(related.rowCount!==data.related_writeups.length)throw httpError('Related laboratory does not exist.')
   }
-  const columns=['slug','title','report_type','status','classification','sections','public_title','public_summary','public_sections','findings','public_findings','tags','related_writeups','published']
+  const columns=['slug','title','report_type','status','classification','sections','public_title','public_summary','public_sections','findings','public_findings','tags','related_writeups','published','ecosystem_ids','public_ecosystem_ids']
   const json=new Set(['sections','public_sections','findings','public_findings'])
   const values=columns.map(key=>json.has(key)?JSON.stringify(data[key]):data[key])
   let result
-  if(existing)result=await client.query(`UPDATE reports SET ${columns.map((key,i)=>key+'=$'+(i+1)).join(',')},revision=revision+1,updated_at=now(),published_at=CASE WHEN $14 THEN COALESCE(published_at,now()) ELSE published_at END WHERE id=$15 RETURNING *`,[...values,reportId])
-  else result=await client.query(`INSERT INTO reports (${columns.join(',')},id,published_at) VALUES (${columns.map((_,i)=>'$'+(i+1)).join(',')},$15,CASE WHEN $14 THEN now() ELSE NULL END) RETURNING *`,[...values,reportId])
+  if(existing)result=await client.query(`UPDATE reports SET ${columns.map((key,i)=>key+'=$'+(i+1)).join(',')},revision=revision+1,updated_at=now(),published_at=CASE WHEN $14 THEN COALESCE(published_at,now()) ELSE published_at END WHERE id=$17 RETURNING *`,[...values,reportId])
+  else result=await client.query(`INSERT INTO reports (${columns.join(',')},id,published_at) VALUES (${columns.map((_,i)=>'$'+(i+1)).join(',')},$17,CASE WHEN $14 THEN now() ELSE NULL END) RETURNING *`,[...values,reportId])
   await client.query('COMMIT')
   securityLog('content',{outcome:'success',operation:data.published?'publish':existing?.published?'withdraw':existing?'update':'create',resource:'reports'})
   return result.rows[0]

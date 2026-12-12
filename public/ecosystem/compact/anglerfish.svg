@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="bird" viewBox="0 0 500 500" role="img" aria-label="Anglerfish">
+<defs><pattern id="anglerfishhatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(37)"><path d="M0 0V5" stroke="#cbbfff" stroke-width="1.5"/></pattern></defs>
+
+
+<path d="M266 148L300 85 377 73 424 116 420 154" stroke="#a087fc" fill="none" stroke-width="9"/><path fill="#7566b2" d="M155 236 66 178 86 249 56 326 170 278Z"/><path fill="#bdaaff" d="M66 178 86 249 155 236Z"/><path fill="#9381db" d="M114 261 175 159 254 126 346 162 387 238 306 220 254 302 409 266 354 348 230 367Z"/><path fill="#514171" d="M114 261 240 222 254 302 354 348 230 367Z"/><path fill="#cebeff" d="M175 159 254 126 346 162 240 222Z"/><path fill="#312643" d="M254 302 306 220 387 238 409 266Z"/><path fill="#edebff" d="M306 220 327 255 333 226 350 252 360 230 387 238Z"/><path fill="#edebff" d="M300 290 329 260 335 282 356 253 365 276 383 251 409 266Z"/><path fill="#332653" d="M263 183 301 164 329 195 286 211Z"/><path fill="#b8f43d" d="M282 184 303 178 313 193 292 198Z"/><path fill="#b8a6eb" d="M240 222 156 274 188 321Z"/><path fill="#b8f43d" d="M401 155 420 135 440 152 434 176 409 179Z"/>
+</svg>

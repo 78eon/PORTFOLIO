@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="bird" viewBox="0 0 500 500" role="img" aria-label="An original folded-paper raven with a lime eye perched on a line">
+<defs><pattern id="ravenhatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(37)"><path d="M0 0V5" stroke="#8a8a8a" stroke-width="1.5"/></pattern></defs>
+
+
+<path d="M75 436L141 271 272 178 197 343Z" fill="#353535"/>
+<path d="M75 436L159 296 180 344Z" fill="url(#ravenhatch)"/>
+<path d="M226 343L215 395H244M288 327L299 395H328" fill="none" stroke="#7e7e7e" stroke-width="5"/>
+<path d="M127 303L246 147 296 109 360 127 384 165 349 202 333 291 265 365 201 350Z" fill="#4e4e4e"/>
+<path d="M246 147L296 109 360 127 384 165 305 188Z" fill="#959595"/>
+<path d="M360 127L442 185 369 169Z" fill="#717171"/>
+<path d="M442 185L349 202 369 169Z" fill="#3b3b3b"/>
+<path d="M246 147L305 188 369 169 349 202 293 224Z" fill="#1a1a1a"/>
+<path d="M305 188L360 127 369 169Z" fill="#303030"/>
+<path d="M293 224L349 202 333 291 265 365Z" fill="#717171"/>
+<path d="M246 147L293 224 265 365 201 350Z" fill="#2f2f2f"/>
+<path d="M246 147L150 229 71 376 293 224Z" fill="#656565"/>
+<path d="M71 376L221 212 293 224Z" fill="#404040"/>
+<path d="M71 376L293 224 178 344Z" fill="#212121"/>
+<path d="M150 229L246 147 221 212Z" fill="#848484"/>
+<path d="M71 376L221 212 293 224 178 344Z" fill="url(#ravenhatch)" opacity=".45"/>
+<path class="eye" d="M302 148L341 143 327 160 312 158Z" fill="#989898"/>
+
+</svg>

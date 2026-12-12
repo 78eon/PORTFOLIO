@@ -1,9 +1,10 @@
+import { validEcosystemIds } from '../lib/ecosystem/ids'
 import { findings } from './findingValidation'
 import { object,text,enumeration,list,url,uuid,date,bool,integer,invalid } from '../lib/api/validation'
 import { REPORT_TYPES } from '../lib/reports/contracts'
 import { scanSensitive } from '../lib/evidence/policy'
 import { markdownReferences } from '../lib/md'
-const fields = ['title','slug','report_type','status','classification','sections','public_title','public_summary','public_sections','findings','public_findings','tags','related_writeups','published','revision','security_reviewed','sensitive_details_reviewed']
+const fields = ['ecosystem_ids','public_ecosystem_ids','title','slug','report_type','status','classification','sections','public_title','public_summary','public_sections','findings','public_findings','tags','related_writeups','published','revision','security_reviewed','sensitive_details_reviewed']
 export function sections(value) {return list(value,'sections',section=>{object(section,['title','content'],['title','content']);return {title:text(section.title,'section title',160,true,true),content:text(section.content,'section content',40000)}},32)}
 export function reportRequest(value) {return object(value,fields)}
 export function reportInput(value,existing=null) {
@@ -21,6 +22,11 @@ export function reportInput(value,existing=null) {
  data.public_summary=text(data.public_summary??'','public summary',3000)
  for(const key of ['sections','public_sections'])data[key]=sections(data[key]??[])
  for(const key of ['findings','public_findings'])data[key]=findings(data[key]??[])
+ for(const key of ['ecosystem_ids','public_ecosystem_ids']) {
+  data[key]=data[key]===undefined?[]:data[key]
+  if(!validEcosystemIds(data[key]))invalid('Invalid ecosystem classifications.')
+  data[key]=[...data[key]]
+ }
  data.tags=list(data.tags??[],'tags',v=>text(v,'tag',100,true,true),32)
  data.related_writeups=list(data.related_writeups??[],'related labs',v=>uuid(v),24)
  data.published=bool(data.published??false,'published')

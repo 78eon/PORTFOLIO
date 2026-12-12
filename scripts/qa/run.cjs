@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),net=require('node:net')
 const {randomBytes}=require('node:crypto'),{spawn,execFileSync}=require('node:child_process')
 const root=path.resolve(__dirname,'../..'),privateRoot=path.join(root,'.qa','private'),results=path.join(root,'.qa','results')
 const mode=process.argv[2]||'integration'
-const allowed=['fast','all','extended','integration','security','api','storage','operations','migrations','e2e','accessibility','webgl','forms','design','assessment','independent-browser']
+const allowed=['fast','all','extended','integration','security','api','storage','operations','migrations','e2e','accessibility','forms','design','assessment','independent-browser','legacy-compatibility']
 if(!allowed.includes(mode))throw Error('Unknown QA suite')
 if(process.getuid?.()===0)throw Error('Run disposable PostgreSQL as an unprivileged user')
 fs.mkdirSync(privateRoot,{recursive:true,mode:0o700});fs.mkdirSync(results,{recursive:true})
@@ -34,7 +34,7 @@ async function check(name,command,args,extra={}){
 }
 const node=(name,file,args=[])=>check(name,process.execPath,['--require',path.join(root,'scripts/security/local-env.cjs'),file,...args])
 const tsx=(name,file,args=[])=>node(name,'node_modules/tsx/dist/cli.mjs',['--tsconfig','jsconfig.json',...(args[0]==='--test'?[...args,file]:[file,...args])])
-async function tests(){for(const [name,file]of [['isolation','scripts/security/isolation.cjs'],['unit','scripts/evidence-tests/unit.mjs'],['form-models','scripts/evidence-tests/refactor.mjs'],['security','scripts/security/regression.cjs'],['api','scripts/security/api-validation.cjs'],['reports','scripts/security/reports.cjs'],['mfa','scripts/security/mfa.cjs'],['storage','scripts/security/storage-tests.cjs'],['csp','scripts/security/csp-policy-tests.mjs'],['operations','scripts/security/operations.cjs']])await tsx(name,file,['--test'])}
+async function tests(){for(const [name,file]of [['isolation','scripts/security/isolation.cjs'],['unit','scripts/evidence-tests/unit.mjs'],['ecosystem','scripts/evidence-tests/ecosystem.mjs'],['ecosystem-persistence','scripts/evidence-tests/ecosystem-persistence.mjs'],['form-models','scripts/evidence-tests/refactor.mjs'],['security','scripts/security/regression.cjs'],['api','scripts/security/api-validation.cjs'],['reports','scripts/security/reports.cjs'],['mfa','scripts/security/mfa.cjs'],['storage','scripts/security/storage-tests.cjs'],['csp','scripts/security/csp-policy-tests.mjs'],['operations','scripts/security/operations.cjs']])await tsx(name,file,['--test'])}
 async function build(){await node('build','node_modules/next/dist/bin/next',['build','--webpack']);await check('bundle-boundary',process.execPath,['scripts/qa/bundle-boundary.cjs'])}
 async function preview(){
  const fd=fs.openSync(path.join(state,'server.log'),'w',0o600)
@@ -43,7 +43,7 @@ async function preview(){
  while(Date.now()<deadline){if(server.exitCode!==null)throw Error('Preview exited before readiness');try{if(fs.readFileSync(path.join(state,'server.log'),'utf8').includes('Ready in')){const r=await fetch(env.QA_BASE_URL+'/login');if(r.status===200)return}}catch{}await new Promise(r=>setTimeout(r,150))}
  throw Error('Preview readiness timed out')
 }
-async function browserSuite(){await node('browser','scripts/security/browser.cjs');await node('reports-browser','scripts/security/reports-browser.cjs');await node('contact-browser','scripts/security/operations-browser.cjs');await node('csp-browser','scripts/security/csp-browser.cjs')}
+async function browserSuite(){await node('ecosystem-browser','scripts/qa/ecosystem-browser.cjs');await node('browser','scripts/security/browser.cjs');await node('reports-browser','scripts/security/reports-browser.cjs');await node('contact-browser','scripts/security/operations-browser.cjs');await node('csp-browser','scripts/security/csp-browser.cjs')}
 async function outage(){
  await tsx('outage-prepare','scripts/security/outage.cjs',['prepare'])
  tool('pg_ctl',['-D',pgData,'stop','-m','fast','-w']);pgStarted=false
@@ -86,10 +86,12 @@ for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{failed=true;clea
  if(['fast','all'].includes(mode))await check('lint',process.execPath,['node_modules/eslint/bin/eslint.js'])
  if(['fast','all','integration'].includes(mode)){await check('architecture',process.execPath,['scripts/qa/architecture.cjs']);await check('architecture-tests',process.execPath,['--test','scripts/qa/architecture-tests.cjs']);await tests()}
  if(['fast','all','integration','migrations'].includes(mode))await node('migrations','scripts/security/migration.cjs')
+ if(['all','fast','integration'].includes(mode))await node('legacy-compatibility','scripts/qa/legacy-app-compat.cjs')
  if(['all','fast','integration'].includes(mode))await tsx('independent','scripts/security/assessment.cjs')
+ if(mode==='legacy-compatibility')await node('legacy-compatibility','scripts/qa/legacy-app-compat.cjs')
  if(mode==='assessment')await tsx('independent','scripts/security/assessment.cjs')
  if(['security','api','storage','operations'].includes(mode))await tsx(mode,`scripts/security/${{security:'regression',api:'api-validation',storage:'storage-tests',operations:'operations'}[mode]}.cjs`,['--test'])
- const web=['all','extended','e2e','accessibility','webgl','forms','design','independent-browser'].includes(mode)
+ const web=['all','extended','e2e','accessibility','forms','design','independent-browser'].includes(mode)
  if(['fast','all'].includes(mode)||web)await build()
  if(web){
   await preview()
@@ -103,7 +105,7 @@ for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{failed=true;clea
    await node('independent-browser','scripts/security/independent-browser.cjs')
   }
   if(['all','extended','accessibility'].includes(mode))await node('accessibility','scripts/qa/accessibility.cjs')
-  if(['all','extended','webgl'].includes(mode))await node('webgl','scripts/security/webgl-fixture.cjs')
+  if(['all','extended'].includes(mode))await node('retired-graph','scripts/qa/retired-graph.cjs')
   if(['all','extended'].includes(mode)){await node('performance','scripts/qa/performance.cjs');await outage();await mfaBrowser()}
  }
 })().catch(error=>{console.error('QA setup/check failed:',error.message?.split('\n')[0]);failed=true;process.exitCode=1}).finally(cleanup)

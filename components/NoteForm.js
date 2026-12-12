@@ -1,3 +1,4 @@
+import ClassificationSelector from '@/components/ecosystem/ClassificationSelector'
 import ReferenceEditor from './forms/ReferenceEditor'
 import { initialNote } from '@/lib/content/formModels'
 import { NOTE_CATEGORIES as CATEGORIES } from '@/lib/content/contracts'
@@ -289,6 +290,7 @@ export default function NoteForm({ initial, adminPath }) {
         </p>
       )}
 
+      <ClassificationSelector value={form.ecosystem_ids||[]} onChange={value=>set('ecosystem_ids',value)}/>
       <PublishReview
         published={form.published}
         reviewed={reviewed}

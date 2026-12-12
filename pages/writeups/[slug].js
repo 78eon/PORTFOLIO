@@ -1,3 +1,4 @@
+import EcosystemMarks from '@/components/ecosystem/EcosystemMarks'
 import LabContextSections from '@/components/content/LabContextSections'
 import { presentReport } from '@/server/reportPresentation'
 import { LAB_SECTIONS } from '@/lib/content/contracts'
@@ -122,6 +123,7 @@ function WriteupDetail({ writeup, labPresentation }) {
 
         <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-6 pt-14 pb-24">
 
+
           {/* Header */}
           <div className="mb-12 relative">
             {/* Glow accent */}
@@ -154,6 +156,7 @@ function WriteupDetail({ writeup, labPresentation }) {
             </div>
           </div>
 
+          <EcosystemMarks ids={writeup.ecosystem_ids}/>
           {/* Meta bar */}
           {(writeup.cvss_score !== null || writeup.lab_environment) && (
             <div className="flex flex-wrap gap-6 mb-10 border border-[var(--border)] bg-[var(--surface)] rounded-xl px-6 py-5">

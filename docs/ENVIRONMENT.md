@@ -50,3 +50,29 @@ both seed and recovery code set. Database/provider credential rotation needs pro
 approval, connection-drain planning and revocation of old credentials. No real
 secrets were read, generated, rotated or configured for this source release. Server import/bundle
 tests check secret markers; they complement, not replace, deployment secret review.
+
+## Signed storage and media-disabled staging
+
+Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET only for a
+dedicated approved environment. The server signs uploads with SHA256, authenticated
+delivery, unique public IDs and overwrite=false. Signatures are provider-limited to about
+five minutes; uploaded bytes/metadata/checksums are independently verified before use.
+Images support png/jpg/jpeg/webp; controlled evidence types additionally include txt/log/
+json/pdf. Existing application quotas and decoding limits remain authoritative.
+
+Owner/provider checks: signed-only uploads, authenticated original delivery, permitted
+formats/sizes/transformations, overwrite restrictions, key permissions, storage quotas,
+deletions/orphans and public-copy behaviour. Public copies are an explicit reviewed
+publication action; publication withdrawal cannot recall downloaded copies. No unsigned
+upload preset variable is supported. Live provider verification is a separate gate.
+
+Supported disabled mode: leave all three Cloudinary variables unset or empty. Provider
+upload/signing returns controlled503; the retired base64 endpoint returns410. Self-hosted
+ecosystem SVGs and content without uploaded evidence continue to work. Existing public
+media URLs are not revoked by removing credentials. Do not expose production Cloudinary
+credentials to staging or CI, or claim confidential client-file support from local tests.
+
+Existing staging credentials must be preserved during application rollout. Dashboard
+values for scrypt hashes contain literal dollar signs; dotenv escaping is only for dotenv
+files. Do not paste a development QA password, factor seed or session fixture into Vercel.
+No DATABASE_URL with migration privileges belongs in application settings.

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="bird" viewBox="0 0 500 500" role="img" aria-label="Shrimp">
+<defs><pattern id="shrimphatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(37)"><path d="M0 0V5" stroke="#cbbfff" stroke-width="1.5"/></pattern></defs>
+
+
+<path d="M348 152Q230 24 108 118 M351 149Q270 48 397 75" fill="none" stroke="#ab8eee" stroke-width="5"/><path fill="#b69de1" d="M85 251 134 167 211 121 194 216 144 275Z"/><path fill="#9174c6" d="M85 251 144 275 171 324 109 313Z"/><path fill="#655084" d="M109 313 171 324 229 328 194 362Z"/><path fill="#b490e7" d="M194 362 229 328 303 294 280 350 328 376 254 381Z"/><path fill="#7862b2" d="M211 121 309 125 281 242 194 216Z"/><path fill="#cebcff" d="M309 125 439 130 362 167 337 212 281 242Z"/><path fill="#40315e" d="M212 121 194 216 231 225Z"/><path fill="#483565" d="M133 167 167 245 154 259Z"/><path fill="#463960" d="M326 154 349 139 376 157 350 182Z"/><path fill="#b8f43d" d="M343 154 350 149 360 161 348 167Z"/><path fill="#b197eb" d="M281 220 354 245 407 227 352 264Z"/><path fill="#8e75bf" d="M260 220 306 276 372 274 304 296Z"/>
+</svg>

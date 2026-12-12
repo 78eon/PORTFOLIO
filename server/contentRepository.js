@@ -53,7 +53,7 @@ export async function saveContent(client, kind, data, { id, creating, explicitSl
     const value = field === 'slug' ? slug : data[field]
     if(field==='lab_details')return JSON.stringify(value||{})
     if (['refs', 'screenshots', 'evidence_ids'].includes(field)) return JSON.stringify(value || [])
-    if (['tools_used', 'tags'].includes(field)) return value || []
+    if (['tools_used', 'tags', 'ecosystem_ids'].includes(field)) return value || []
     if (field === 'cvss_score') return value === '' || value == null ? null : Number(value)
     if (field.startsWith('impact_')) return value || 'None'
     if (field === 'published') return value

@@ -1,3 +1,4 @@
+import EcosystemMarks from '@/components/ecosystem/EcosystemMarks'
 import Link from 'next/link'
 import { humanLabel,displayDate } from '@/lib/content/presentation'
 import FindingView from './FindingView'
@@ -13,6 +14,7 @@ export default function ReportView({report,embedded=false}) {
       <dl className="report-metadata"><div><dt>Edition</dt><dd>{edition}</dd></div>{report.classification&&<div><dt>Classification</dt><dd>{report.classification}</dd></div>}{report.id&&<div><dt>Report identifier</dt><dd className="technical-value">{report.id}</dd></div>}{report.published_at&&<div><dt>Published</dt><dd>{displayDate(report.published_at)}</dd></div>}</dl>
       {report.preview&&<p className="report-confidentiality">{edition.includes('Public')?'PUBLIC EDITION PREVIEW — review before disclosure':'PRIVATE WORKING COPY — authorised access only'}</p>}
     </header>
+    <EcosystemMarks ids={report.ecosystem_ids}/>
     <div className="report-reading-grid">
       <nav aria-label="Report contents" className="report-toc"><h2>In this document</h2><ol>{report.sections.map((section,i)=><li key={i}><a href={'#'+prefix+i}>{section.title}</a></li>)}{report.findings.length>0&&<li><a href={'#'+prefix+'findings'}>Findings</a></li>}</ol></nav>
       <div className="report-body">

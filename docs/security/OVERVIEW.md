@@ -3,7 +3,7 @@
 Public visitors read only published data through explicit projections. Administrators use
 server-validated sessions, origin checks, bounded schemas and scoped rate limits. Reports
 have distinct private working/public edition records within one atomic model. Database
-unavailability returns controlled failures, not stale confidential content. Knowledge Lab
+unavailability returns controlled failures, not stale confidential content. Ecosystem field guide
 is illustrative education, not live operational intelligence.
 
 Secrets stay server-side; import/bundle tests check boundaries. Markdown is sanitised,

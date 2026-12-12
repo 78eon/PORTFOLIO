@@ -15,5 +15,12 @@ Import and browser-bundle checks enforce those boundaries.
 
 Markdown uses maintained parsing/sanitising libraries, no raw HTML and safe URLs.
 Storage uses bounded decoding and verified provider responses; provider ACLs need
-separate review. Structured logs omit sensitive bodies/tokens. Optional Three.js is
-lazy-loaded, with static fallback, reduced-motion behavior and lifecycle disposal.
+separate review. Structured logs omit sensitive bodies/tokens. The previous interactive
+knowledge graph is retired; the static ecosystem field guide remains available.
+
+
+The optional ecosystem contract is client-safe under lib/ecosystem. The field guide and
+24 statically generated specimen permalinks use trusted static SVG assets; related work
+is fetched through bounded published-only search. Public report projections expose only
+the independently selected public classification array. Empty selections add no specimen
+region. See [ECOSYSTEM.md](ECOSYSTEM.md) and [ECOSYSTEM_MIGRATION.md](ECOSYSTEM_MIGRATION.md).

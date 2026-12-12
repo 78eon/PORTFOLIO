@@ -1,3 +1,4 @@
+import ClassificationSelector from '@/components/ecosystem/ClassificationSelector'
 import { humanLabel } from '@/lib/content/presentation'
 import { useState,useEffect } from 'react'
 import Link from 'next/link'
@@ -46,14 +47,14 @@ export default function ReportForm({initial,adminPath}) {
  <button type="button" onClick={()=>{if(window.confirm('Replace private section headings and content with an empty template?'))set('sections',templateSections(form.report_type))}}>Apply empty template</button>
  <label className="block">Assessment status<select className={cls} value={form.status} onChange={e=>set('status',e.target.value)}>{['draft','in-progress','complete'].map(s=><option key={s}>{s}</option>)}</select></label>
  <label className="block">Classification<select className={cls} value={form.classification} onChange={e=>set('classification',e.target.value)}>{['private','restricted','public'].map(s=><option key={s}>{s}</option>)}</select></label>
- {sections('sections')}{findings('findings')}
+ <ClassificationSelector label="Private working ecosystem classifications" value={form.ecosystem_ids||[]} onChange={value=>set('ecosystem_ids',value)}/>{sections('sections')}{findings('findings')}
  <h2 id="public-edition" className="public-edition-heading">Separate public edition</h2><p>Nothing is copied from the working report automatically. Check all identifiers, evidence, links and findings before publishing.</p>
  <label className="block">Public title<input maxLength={250} className={cls} value={form.public_title} onChange={e=>set('public_title',e.target.value)}/></label>
  <label className="block">Stable public slug<input disabled={Boolean(form.published_at)} className={cls} value={form.slug} onChange={e=>set('slug',e.target.value)}/></label>
  <label className="block">Public summary<textarea className={cls} value={form.public_summary} onChange={e=>set('public_summary',e.target.value)}/></label>
  <label className="block">Public tags, comma separated<input className={cls} value={form.tags.join(',')} onChange={e=>set('tags',e.target.value.split(',').map(v=>v.trim()).filter(Boolean))}/></label>
  <label className="block">Related laboratory IDs, comma separated<input className={cls} value={form.related_writeups.join(',')} onChange={e=>set('related_writeups',e.target.value.split(',').map(v=>v.trim()).filter(Boolean))}/></label>
- {sections('public_sections')}{findings('public_findings')}
+ <ClassificationSelector label="Public edition ecosystem classifications — author separately" value={form.public_ecosystem_ids||[]} onChange={value=>set('public_ecosystem_ids',value)}/>{sections('public_sections')}{findings('public_findings')}
  <label className="block"><input type="checkbox" checked={review} onChange={e=>setReview(e.target.checked)}/> I reviewed and approved this public edition for disclosure.</label>
  <label className="block"><input type="checkbox" checked={sensitive} onChange={e=>setSensitive(e.target.checked)}/> I reviewed potentially personal or private-network details.</label>
  <p className="publication-explanation">{form.published?'A public edition is live. Publish reviewed changes, or explicitly withdraw it to save privately.':'Saving a draft keeps it unpublished. Publication requires a separately reviewed public edition.'}</p><div id="publication-controls" className="editor-actions"><button className="button button-outline" disabled={busy} type="submit">{busy?'Saving…':form.published?'Withdraw public edition':'Save private draft'}</button><button className="button button-primary" disabled={busy} type="button" onClick={()=>save(true)}>Publish public edition</button>{form.id&&<Link href={`/${adminPath}/reports/${form.id}/preview`}>Preview saved report</Link>}</div>

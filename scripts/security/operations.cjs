@@ -19,9 +19,9 @@ test('database operations, lifecycle, privacy logging and recovery',async t=>{
   await admin.query(`CREATE DATABASE ${name}`);url.pathname='/'+name
   pool = new Pool({connectionString:url.href,max:3})
   await t.test('fresh migration, status, repeat and history checksums',async()=>{
-   assert.equal((await migrate(pool,{status:true})).filter(x=>!x.applied).length,10)
+   assert.equal((await migrate(pool,{status:true})).filter(x=>!x.applied).length,11)
    await migrate(pool);assert.ok((await migrate(pool,{status:true})).every(x=>x.applied))
-   await migrate(pool);assert.equal((await pool.query('SELECT count(*)::int n FROM schema_migrations')).rows[0].n,10)
+   await migrate(pool);assert.equal((await pool.query('SELECT count(*)::int n FROM schema_migrations')).rows[0].n,11)
   })
   await t.test('changed history fails without applying SQL',async()=>{
    await pool.query("UPDATE schema_migrations SET checksum='bad' WHERE name='migration_007.sql'")
@@ -37,10 +37,10 @@ test('database operations, lifecycle, privacy logging and recovery',async t=>{
   await t.test('failed migration rolls back SQL and its ledger row',async()=>{
    temp=fs.mkdtempSync(path.join(os.tmpdir(),'neon-ops-'))
    for(const f of fs.readdirSync('db').filter(x=>/^(init|migration_\d+)\.sql$/.test(x)))fs.copyFileSync('db/'+f,path.join(temp,f))
-   fs.writeFileSync(path.join(temp,'migration_010.sql'),'CREATE TABLE rollback_sentinel(id int); SELECT missing_column FROM notes;')
+   fs.writeFileSync(path.join(temp,'migration_011.sql'),'CREATE TABLE rollback_sentinel(id int); SELECT missing_column FROM notes;')
    await assert.rejects(migrate(pool,{directory:temp}),/rolled back/)
    assert.equal((await pool.query("SELECT to_regclass('rollback_sentinel') v")).rows[0].v,null)
-   assert.equal((await pool.query("SELECT count(*)::int n FROM schema_migrations WHERE name='migration_010.sql'")).rows[0].n,0)
+   assert.equal((await pool.query("SELECT count(*)::int n FROM schema_migrations WHERE name='migration_011.sql'")).rows[0].n,0)
   })
   await t.test('migration lock rejects competing runner',async()=>{
    const c=await pool.connect();await c.query('SELECT pg_advisory_lock(786304)')

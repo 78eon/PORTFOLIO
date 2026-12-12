@@ -10,7 +10,6 @@ import WriteupCard from '@/components/WriteupCard'
 import SiteHeader from '@/components/layout/SiteHeader'
 import SiteFooter from '@/components/layout/SiteFooter'
 import Hero from '@/components/home/Hero'
-import CyberExplorer from '@/components/cyber/CyberExplorer'
 import ContactForm from '@/components/home/ContactForm'
 import Icon from '@/components/Icon'
 import db from '@/lib/db'
@@ -83,10 +82,9 @@ function Home({writeups,certifications,reports=[],notes=[]}) {
       <div className="section-heading"><div><h2 id="research-heading">From the laboratory.</h2><p>Practical exercises. Clear scope. Evidence worth keeping.</p></div><Link href="/labs" className="text-link">Browse all labs <Icon name="diagonal" size={16}/></Link></div>
       <div className="filter-bar" role="group" aria-label="Filter research by category">{CATEGORIES.map(category=><button type="button" key={category} aria-pressed={filter===category} onClick={()=>setFilter(category)}>{category}</button>)}</div>
       <p className="sr-only" role="status">{visible.length} writeups shown.</p>
-      {visible.length?<div className="home-lab-list research-grid">{visible.map(w=><WriteupCard key={w.id} writeup={w}/>)}</div>:<div className="empty-state"><h3>{writeups.length?`No ${filter} writeups yet.`:'The laboratory notebook is open.'}</h3><p>{writeups.length?'Try another category to explore the archive.':'Completed writeups appear here only after publication. Explore the educational Knowledge Lab below.'}</p>{filter!=='All'&&<button className="text-link" onClick={()=>setFilter('All')}>Show all research <Icon/></button>}</div>}
+      {visible.length?<div className="home-lab-list research-grid">{visible.map(w=><WriteupCard key={w.id} writeup={w}/>)}</div>:<div className="empty-state"><h3>{writeups.length?`No ${filter} writeups yet.`:'The laboratory notebook is open.'}</h3><p>{writeups.length?'Try another category to explore the archive.':'Completed writeups appear here only after publication. Explore the Ecosystem field guide.'}</p>{filter!=='All'&&<button className="text-link" onClick={()=>setFilter('All')}>Show all research <Icon/></button>}</div>}
     </section>
     {reports.length>0&&<section className="shell section journal-section"><div className="section-heading"><div><h2>Published assessments.</h2><p>Public editions, with scope and limitations intact.</p></div><Link className="text-link" href="/reports">All reports <Icon name="diagonal" size={16}/></Link></div><div className="journal-list">{reports.map(report=><article key={report.slug} className="journal-entry"><p className="entry-kind">{humanLabel(report.report_type)}</p><div><h3><Link href={'/reports/'+report.slug}>{report.title}</Link></h3><p>{report.summary}</p></div><Link className="entry-open" href={'/reports/'+report.slug} aria-label={'Read '+report.title}><Icon name="diagonal"/></Link></article>)}</div></section>}
-    <CyberExplorer writeups={writeups}/>
     {notes.length>0&&<section className="shell section journal-section"><div className="section-heading"><div><h2>Notes from the field.</h2><p>The concepts and commands behind the practical work.</p></div><Link href="/notes" className="text-link">All Field Notes <Icon name="diagonal" size={16}/></Link></div><div className="journal-list">{notes.map(note=><article key={note.slug} className="journal-entry"><p className="entry-kind">{date(note.note_date)}</p><div><h3><Link href={'/notes/'+note.slug}>{note.title}</Link></h3><p>{note.summary}</p></div><Link className="entry-open" href={'/notes/'+note.slug} aria-label={'Read '+note.title}><Icon name="diagonal"/></Link></article>)}</div></section>}
         {certifications.length > 0 && (
           <section

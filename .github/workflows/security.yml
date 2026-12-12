@@ -2,7 +2,7 @@ name: Security assurance
 on:
   pull_request:
   push:
-    branches: [main, 'security/**', 'release/neon-public-v1']
+    branches: [main, 'security/**', 'release/neon-public-v1', 'release/neon-public-v1-0']
   schedule:
     - cron: '17 5 * * 1'
   workflow_dispatch:

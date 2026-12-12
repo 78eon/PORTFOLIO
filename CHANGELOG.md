@@ -10,3 +10,12 @@
 - Dark editorial interface, accessible static knowledge explorer and light report printing.
 
 Hosted release and provider verification are separate activities; no production release claimed.
+
+## v1.0 release candidate
+
+- ECOSYSTEM24-specimen field guide and optional explicit content classifications.
+- Separate private/public report selections and additive Migration010.
+- Approved dark editorial styling with restrained monochrome report printing.
+- Interactive knowledge graph removed; `/lab` redirects to the field guide.
+- Cyber news and animal-based news categorisation deferred.
+- No hosted verification or production-readiness claim.

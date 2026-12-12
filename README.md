@@ -1,13 +1,13 @@
 # NEON — Security Labs, Assessments & Field Notes
 
 A personal cybersecurity laboratory, assessment reporting workspace and technical
-knowledge base. Next.js Pages Router, React, PostgreSQL and optional Three.js.
+knowledge base. Next.js Pages Router, React and PostgreSQL.
 Dark editorial screens and a separate light report-print layout.
 
 Features include lab and note publishing, structured assessment/audit reports,
 private working reports and separately authored public editions, authenticated
 previews, explicit publication/withdrawal, bounded public search, contact management
-and an optional educational 3D explorer with a complete static fallback.
+and a24-specimen educational ecosystem field guide.
 No sample client engagements, professional achievements or production content are seeded.
 
 ## Local setup
@@ -38,4 +38,4 @@ Run `npm run dev` after completing local setup. Production builds use
 Hosted/provider controls require separate verification. This source release is not
 a production-readiness certification or approval to store confidential client data.
 Report images/private client-document uploads are unsupported. Exported/downloaded
-copies cannot be recalled. No software licence is selected by this release.
+copies cannot be recalled. Software and artwork are distributed without a project-level reuse licence; see [distribution notice](LICENSING.md).

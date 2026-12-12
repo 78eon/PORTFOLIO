@@ -1,4 +1,4 @@
--- Run only after init + 001-009 exist, with separately authorised read-only access.
+-- Run only after init + 001-010 exist, with separately authorised read-only access.
 -- Counts/schema metadata only: no report text, contact values, credentials or DSN.
 -- This complements preflight_006.sql; zero counts are not full content validation.
 BEGIN TRANSACTION READ ONLY;
@@ -13,6 +13,7 @@ SELECT jsonb_build_object(
  'invalid_lab_context', (SELECT count(*) FROM writeups WHERE jsonb_typeof(lab_details) IS DISTINCT FROM 'object'),
  'invalid_report_arrays', (SELECT count(*) FROM reports WHERE jsonb_typeof(sections) IS DISTINCT FROM 'array' OR jsonb_typeof(findings) IS DISTINCT FROM 'array' OR jsonb_typeof(public_sections) IS DISTINCT FROM 'array' OR jsonb_typeof(public_findings) IS DISTINCT FROM 'array'),
  'invalid_public_reports', (SELECT count(*) FROM reports WHERE published AND (classification<>'public' OR btrim(public_title)='')),
+ 'invalid_ecosystem_classifications', (SELECT count(*) FROM (SELECT ecosystem_ids ids FROM writeups UNION ALL SELECT ecosystem_ids FROM notes UNION ALL SELECT ecosystem_ids FROM reports UNION ALL SELECT public_ecosystem_ids FROM reports) selections WHERE NOT neon_ecosystem_ids_valid(ids)),
  'dangling_related_labs', (SELECT count(*) FROM reports r CROSS JOIN LATERAL unnest(r.related_writeups) related(id) WHERE NOT EXISTS (SELECT 1 FROM writeups w WHERE w.id=related.id))
 ) AS counts;
 -- Compare names/checksums privately against SHA256 of exact candidate SQL files.

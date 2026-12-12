@@ -1,3 +1,4 @@
+import ClassificationSelector from '@/components/ecosystem/ClassificationSelector'
 import LabDetailsEditor from './reports/LabDetailsEditor'
 import { adminRequest } from '@/lib/adminRequest'
 import ReferenceEditor from './forms/ReferenceEditor'
@@ -609,6 +610,7 @@ export default function WriteupForm({
         </div>
       )}
 
+      <ClassificationSelector value={form.ecosystem_ids||[]} onChange={value=>set('ecosystem_ids',value)}/>
       <PublishReview
         published={form.published}
         reviewed={reviewed}

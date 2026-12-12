@@ -6,7 +6,7 @@ import Icon from '@/components/Icon'
 const links = [
   ['Labs', '/labs'],
   ['Reports', '/reports'],
-  ['Knowledge Lab', '/#cyber-explorer'],
+  ['Ecosystem', '/ecosystem'],
   ['Field Notes', '/notes'],
   ['About', '/#about'],
   ['Contact', '/#contact'],

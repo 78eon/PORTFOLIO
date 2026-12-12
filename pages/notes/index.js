@@ -1,3 +1,4 @@
+import EcosystemMarks from '@/components/ecosystem/EcosystemMarks'
 import { publicPage } from '@/lib/publicPage'
 import { withAvailability } from '@/components/ContentAvailability'
 import { dateOnly } from '@/lib/date'
@@ -38,7 +39,7 @@ const CATS = ['All', 'Networking', 'Tool', 'Algorithm', 'Protocol', 'Security', 
 
 async function loadPublicPage() {
   const { rows } = await db.query(
-    'SELECT id, title, slug, note_date, category, summary, content FROM notes WHERE published = true ORDER BY note_date DESC'
+    'SELECT id, title, slug, note_date, category, summary, content, ecosystem_ids FROM notes WHERE published = true ORDER BY note_date DESC'
   )
   return {
     props: {
@@ -147,12 +148,13 @@ function NotesIndex({ notes }) {
                   </div>
                 </article>
               </Link>
+              <EcosystemMarks ids={featured.ecosystem_ids} compact/>
 
               {/* Grid of remaining articles */}
               {rest.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {rest.map(note => (
-                    <Link key={note.id} href={`/notes/${note.slug}`} className="group block">
+                    <div key={note.id}><Link href={`/notes/${note.slug}`} className="group block">
                       <article className="h-full bg-[var(--surface)] rounded-xl border border-[var(--border)] hover:border-[var(--border-strong)] card-glow transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col">
                         <div className={`h-0.5 w-full opacity-40 ${S(note.category).text}`}
                           style={{ background: `currentColor` }} />
@@ -171,7 +173,7 @@ function NotesIndex({ notes }) {
                           </div>
                         </div>
                       </article>
-                    </Link>
+                    </Link><EcosystemMarks ids={note.ecosystem_ids} compact/></div>
                   ))}
                 </div>
               )}

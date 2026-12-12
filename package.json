@@ -20,7 +20,6 @@
     "test:migrations": "node scripts/qa/run.cjs migrations",
     "test:e2e": "node scripts/qa/run.cjs e2e",
     "test:accessibility": "node scripts/qa/run.cjs accessibility",
-    "test:webgl": "node scripts/qa/run.cjs webgl",
     "test:all": "node scripts/qa/run.cjs all",
     "qa:fast": "node scripts/qa/run.cjs fast",
     "qa:extended": "node scripts/qa/run.cjs extended",
@@ -51,7 +50,6 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "sharp": "0.35.5",
-    "three": "^0.186.1",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.1.0"
   },

@@ -16,6 +16,7 @@ export default function SiteFooter() {
           >
             GitHub <Icon name="diagonal" size={13} />
           </a>
+          <Link href="/ecosystem">Ecosystem</Link>
           <Link href="/notes">Notes</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>

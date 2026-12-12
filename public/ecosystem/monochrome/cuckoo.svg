@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="bird" viewBox="0 0 500 500" role="img" aria-label="Cuckoo">
+<defs><pattern id="cuckoohatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(37)"><path d="M0 0V5" stroke="#8a8a8a" stroke-width="1.5"/></pattern></defs>
+
+
+<path fill="#4b4b4b" d="M182 263 68 402 218 324Z"/><path fill="#818181" d="M95 376 198 301 116 383Z"/><path fill="#5d5d5d" d="M153 286 237 147 280 97 342 95 371 126 345 216 302 306 251 343Z"/><path fill="#989898" d="M345 216 302 306 251 343 189 305 230 232Z"/><path fill="#222222" d="M227 263 331 247 322 267Z"/><path fill="#222222" d="M216 290 312 283 303 305Z"/><path fill="#343434" d="M237 147 304 131 345 216 230 232Z"/><path fill="#1f1f1f" d="M371 126 434 162 356 151Z"/><path fill="#989898" d="M309 129 325 115 341 128 329 143Z"/><path fill="#131313" d="M320 130 326 122 333 129 326 136Z"/><path fill="#6c6c6c" d="M233 170 279 235 113 338Z"/><path fill="#323232" d="M233 170 230 242 113 338Z"/><path fill="#7a7a7a" d="M254 340 246 387 286 392 232 392Z"/>
+</svg>

@@ -33,6 +33,7 @@ test('workflows pin executable actions and avoid privileged PR execution or prod
  assert.match(fs.readFileSync('.github/workflows/extended-qa.yml','utf8'),/apt-get install[^\n]*poppler-utils/, 'Extended browser PDF checks require Poppler')
  for(const file of fs.readdirSync('.github/workflows').filter(x=>x.endsWith('.yml'))){
   const source=fs.readFileSync(path.join('.github/workflows',file),'utf8')
+  if(['ci.yml','extended-qa.yml'].includes(file))assert.match(source,/fetch-depth: 0/, 'Rollback compatibility fixtures require the public ancestor source')
   assert.doesNotMatch(source,/pull_request_target|secrets\./)
   for(const match of source.matchAll(/uses:\s*([^\s#]+)/g))assert.match(match[1],/^[a-zA-Z0-9_./-]+@[a-f0-9]{40}$/)
   assert.match(source,/permissions:\n  contents: read/);assert.match(source,/timeout-minutes:/)
@@ -41,10 +42,10 @@ test('workflows pin executable actions and avoid privileged PR execution or prod
 
 test('publication branch runs CI and security while its automatic Vercel Git deployments are disabled',()=>{
  const config=JSON.parse(fs.readFileSync('vercel.json','utf8'))
- assert.deepEqual(config.git.deploymentEnabled,{'release/neon-public-v1':false})
+ assert.deepEqual(config.git.deploymentEnabled,{'release/neon-public-v1':false,'release/neon-public-v1-0':false})
  for(const file of ['ci.yml','security.yml']){
   const source=fs.readFileSync(path.join('.github/workflows',file),'utf8')
-  assert.match(source,/push:\n    branches: \[main, 'security\/\*\*', 'release\/neon-public-v1'\]/)
+  assert.match(source,/push:\n    branches: \[main, 'security\/\*\*', 'release\/neon-public-v1', 'release\/neon-public-v1-0'\]/)
  }
 })
 

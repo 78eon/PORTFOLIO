@@ -1,3 +1,4 @@
+import EcosystemMarks from '@/components/ecosystem/EcosystemMarks'
 import ReferenceList from '@/components/content/ReferenceList'
 import { publicPage } from '@/lib/publicPage'
 import { withAvailability } from '@/components/ContentAvailability'
@@ -173,6 +174,8 @@ function NoteDetail({ note, contentHtml, examplesHtml, headings, mins }) {
 
         {/* Body — 2 col: article + sidebar */}
         <main id="main-content" tabIndex={-1} className="max-w-7xl mx-auto px-6 py-12">
+          <EcosystemMarks ids={note.ecosystem_ids}/>
+
           <div className="flex gap-12 items-start">
 
             {/* Article */}
