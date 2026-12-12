@@ -1,32 +1,14 @@
 import db from '@/lib/db'
 import { rateLimit, getIP } from '@/lib/rateLimit'
-
-export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).end()
-
-  const ip = getIP(req)
-  if (await rateLimit(ip, { max: 3, windowMs: 60 * 60 * 1000 })) {
-    return res.status(429).json({ error: 'Too many messages. Please wait an hour before trying again.' })
+import { apiRoute } from '@/lib/api/http'
+import { contact } from '@/lib/api/validation'
+import { httpError } from '@/lib/api/errors'
+export const config = { api: { bodyParser: false } }
+export default apiRoute(async(req,res)=>{
+  if(await rateLimit(getIP(req),{scope:'contact',max:3,windowMs:3600000})){
+    res.setHeader('Retry-After','3600');throw httpError('Too many messages. Please wait an hour.',429)
   }
-
-  const { name, email, message } = req.body
-
-  if (!name?.trim() || !email?.trim() || !message?.trim()) {
-    return res.status(400).json({ error: 'All fields are required.' })
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ error: 'Please enter a valid email address.' })
-  }
-
-  if (message.trim().length > 2000) {
-    return res.status(400).json({ error: 'Message must be under 2000 characters.' })
-  }
-
-  await db.query(
-    'INSERT INTO contacts (name, email, message) VALUES ($1, $2, $3)',
-    [name.trim(), email.trim().toLowerCase(), message.trim()]
-  )
-
-  res.status(201).json({ ok: true })
-}
+  const {name,email,message}=req.body
+  await db.query('INSERT INTO contacts(name,email,message) VALUES($1,$2,$3)',[name,email,message])
+  res.status(201).json({ok:true})
+},{methods:['POST'],body:contact,limit:16384})

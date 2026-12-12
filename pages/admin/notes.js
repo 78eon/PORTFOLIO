@@ -1,3 +1,4 @@
+import { adminRequest } from '@/lib/adminRequest'
 import { dateOnly } from '@/lib/date'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -17,7 +18,7 @@ const CAT_COLORS = {
 }
 
 export async function getServerSideProps({ req }) {
-  if (!checkAuth(req)) return { redirect: { destination: '/login', permanent: false } }
+  if (!(await checkAuth(req))) return { redirect: { destination: '/login', permanent: false } }
   const { rows } = await db.query(
     'SELECT id, title, slug, note_date, category, published FROM notes ORDER BY note_date DESC'
   )
@@ -31,14 +32,17 @@ export async function getServerSideProps({ req }) {
 
 export default function AdminNotes({ notes, adminPath }) {
   const router = useRouter()
+  const [error, setError] = useState('')
   const [deleting, setDeleting] = useState(null)
 
   async function handleDelete(id, title) {
-    if (!confirm(`Delete note "${title}"? This cannot be undone.`)) return
-    setDeleting(id)
-    await fetch(`/api/notes/${id}`, { method: 'DELETE' })
-    setDeleting(null)
-    router.replace(router.asPath)
+    try { setError('')
+      if (!confirm(`Delete note "${title}"? This cannot be undone.`)) return
+      setDeleting(id)
+      await adminRequest(`/api/notes/${id}`, { method: 'DELETE' })
+      setDeleting(null)
+      router.replace(router.asPath)
+    } catch (error) { setError(error.message) } finally { setDeleting(null) }
   }
 
   return (
@@ -56,6 +60,7 @@ export default function AdminNotes({ notes, adminPath }) {
         </header>
 
         <main id="main-content" tabIndex={-1} className="max-w-5xl mx-auto px-6 py-8">
+          {error && <p role="alert">{error}</p>}
           {notes.length === 0 ? (
             <div className="text-center py-24 border border-dashed border-[var(--border)] rounded-xl">
               <p className="text-[var(--muted)] font-mono text-sm mb-4">No notes yet.</p>

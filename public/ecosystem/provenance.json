@@ -1,0 +1,266 @@
+[
+  {
+    "id": "anglerfish",
+    "asset": "/ecosystem/anglerfish.svg",
+    "sha256": "d78b2dcb4415b4363de42d88144522727495671b8f2acd37f1bffae5fa5efa63",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "ant",
+    "asset": "/ecosystem/ant.svg",
+    "sha256": "88cf16aedf71629d2ebe9b2d254ff7608510df22658f0a969349825db1b9e4ff",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "beaver",
+    "asset": "/ecosystem/beaver.svg",
+    "sha256": "b15c0cec8c99ca9cbaf92c30c6070cfa8d200e405b9ab9ea4178938a96762f7f",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "bee",
+    "asset": "/ecosystem/bee.svg",
+    "sha256": "efb0e7e332701607cb6321483136a6a9c0debbe4facd45616928cd7832c7ff0b",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "bison",
+    "asset": "/ecosystem/bison.svg",
+    "sha256": "a8d31e0e03071e28850454a6f5680239d1185d52aeb4c249b4644d9a86eec10c",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "chameleon",
+    "asset": "/ecosystem/chameleon.svg",
+    "sha256": "ee1d04b41ff3dab2a2f46b1e1ab3cbd4707f15c99becd7564198061fe8297e58",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "crab",
+    "asset": "/ecosystem/crab.svg",
+    "sha256": "3ec7bb29bd4eccd80e05119b2c4e68d151d700d8364d9417d3260e67b5a129a2",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "cuckoo",
+    "asset": "/ecosystem/cuckoo.svg",
+    "sha256": "414b486f1f4e52e9b08c50957a3b953f1369de69683d660c88a02d034a893a6e",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "dolphin",
+    "asset": "/ecosystem/dolphin.svg",
+    "sha256": "806dfcdfaff986b35cec49d7ee88eb6984d7165a8832aa28956c69a3b8b21139",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "eagle",
+    "asset": "/ecosystem/eagle.svg",
+    "sha256": "b1269e35dfdd69f1e4e9d2731b8519e2192f45757988b5d61fb3b2cfca1b135a",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "elephant",
+    "asset": "/ecosystem/elephant.svg",
+    "sha256": "ac1eb027b125e4462ebf2bb64872a0ac12d93c4f68a32f0076ba1f8872089a08",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "gecko",
+    "asset": "/ecosystem/gecko.svg",
+    "sha256": "0ea3785fce8e65d61c588633ad6d694175b31cd04e231d0d0afd8292d05fae92",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "meerkat",
+    "asset": "/ecosystem/meerkat.svg",
+    "sha256": "b9a704cf0a9b779317865363494684b2c54d458a0dcd534a1b643a294a20b3f3",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "mosquito",
+    "asset": "/ecosystem/mosquito.svg",
+    "sha256": "e3c6d059eb1ce8bd2d2ae623c3af1cf5d19ac50352b0d2c81d27fbc99064d1db",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "octopus",
+    "asset": "/ecosystem/octopus.svg",
+    "sha256": "12f832a7e6ec8803c2f14f27e02f41b4de3553eb756281e8174745aece568378",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "owl",
+    "asset": "/ecosystem/owl.svg",
+    "sha256": "2ae316e62de7c42dbf02b6906f476a1654946571fdf5b7b2a2373ce920be01b3",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "pangolin",
+    "asset": "/ecosystem/pangolin.svg",
+    "sha256": "a5941864aa68cfdfbfc73948e95a877eeb312e9127c88205b29b04bdc22a48ac",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "parasitic-wasp",
+    "asset": "/ecosystem/parasitic-wasp.svg",
+    "sha256": "982e3821586be223b83deb5bfc781d11bf820816a81843934b55e487ffb650ed",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "penguin",
+    "asset": "/ecosystem/penguin.svg",
+    "sha256": "9fc903f2157dc53c14d59e689788d623322700e62a5287618982664f0b61d827",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "raven",
+    "asset": "/ecosystem/raven.svg",
+    "sha256": "bce7a673fdcc7a2fffcdab4f591dcc2a024a094c2daa7d7d74e74a86ac4a8877",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "shrimp",
+    "asset": "/ecosystem/shrimp.svg",
+    "sha256": "774e87aa73098098ac63c735d3602f4aa04532198e5082a886ad763d67d95fb9",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "spider",
+    "asset": "/ecosystem/spider.svg",
+    "sha256": "4a8b35e985037c83704534b2d9c0f9f2f39100e983938739b503505388605f98",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "tiger",
+    "asset": "/ecosystem/tiger.svg",
+    "sha256": "57d53ea312391b53133dce29803d4ac9ae4b9255aad27933b62d6a72e2a5cd93",
+    "provenance": "Owner-supplied NEON-Ecosystem.html; original SVG preserved byte-for-byte",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  },
+  {
+    "id": "turtle",
+    "asset": "/ecosystem/turtle.svg",
+    "sha256": "c30fe9a28b524094c73c355c3a04d49fe839b22ea6580ae0ab1b8a3200a29444",
+    "provenance": "Original polygon geometry authored for NEON ECOSYSTEM, 2026-12-12",
+    "derivatives": [
+      "compact",
+      "monochrome"
+    ],
+    "classificationVersion": "1.0.0"
+  }
+]

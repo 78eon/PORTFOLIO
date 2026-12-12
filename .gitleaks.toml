@@ -1,0 +1,12 @@
+title = "NEON default secret detection with explicit deterministic fixture exceptions"
+[extend]
+useDefault = true
+
+# Exact synthetic test inputs, never an entire directory exclusion. Generated
+# hashes/tokens are never committed. This declaration does not exempt real keys.
+[[allowlists]]
+description = "Source constructs this fake disposable signing secret at runtime"
+condition = "AND"
+paths = ['''(^|/)scripts/security/local-env\.cjs$''']
+regexTarget = "line"
+regexes = ['''^process\.env\.SESSION_SECRET='cd'\.repeat\(32\)$''']

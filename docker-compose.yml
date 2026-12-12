@@ -4,32 +4,51 @@ services:
       context: .
       dockerfile: Dockerfile.dev
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - .:/app
       - /app/node_modules
       - /app/.next
     env_file:
-      - .env.local
+      - .env.development.local
+    environment:
+      DATABASE_URL: postgresql://neon_dev_runtime:development-only-runtime@db:5432/neon_dev
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
     restart: unless-stopped
 
   db:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     environment:
-      POSTGRES_DB: portfolio
-      POSTGRES_USER: portfolio
-      POSTGRES_PASSWORD: portfolio
+      POSTGRES_DB: neon_dev
+      POSTGRES_USER: neon_dev_owner
+      POSTGRES_PASSWORD: development-only-owner
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - neon_dev_data:/var/lib/postgresql/data
+
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      test: ["CMD-SHELL", "pg_isready -U neon_dev_owner -d neon_dev"]
       interval: 5s
       timeout: 5s
       retries: 10
 
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    environment:
+      DATABASE_URL: postgresql://neon_dev_owner:development-only-owner@db:5432/neon_dev
+      DEVELOPMENT_DATABASE: '1'
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: ["node", "scripts/db/compose-setup.cjs"]
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
-  postgres_data:
+  neon_dev_data:

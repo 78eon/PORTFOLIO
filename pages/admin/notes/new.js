@@ -4,7 +4,7 @@ import NoteForm from '@/components/NoteForm'
 import { checkAuth } from '@/lib/authGuard'
 
 export async function getServerSideProps({ req }) {
-  if (!checkAuth(req)) return { redirect: { destination: '/login', permanent: false } }
+  if (!(await checkAuth(req))) return { redirect: { destination: '/login', permanent: false } }
   return { props: { adminPath: (process.env.ADMIN_PATH || 'admin').trim() } }
 }
 

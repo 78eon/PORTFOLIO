@@ -1,3 +1,4 @@
+import { adminRequest } from '@/lib/adminRequest'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useState } from 'react'
@@ -5,7 +6,7 @@ import db from '@/lib/db'
 import { checkAuth } from '@/lib/authGuard'
 
 export async function getServerSideProps({ req }) {
-  if (!checkAuth(req)) return { redirect: { destination: '/login', permanent: false } }
+  if (!(await checkAuth(req))) return { redirect: { destination: '/login', permanent: false } }
   const { rows } = await db.query('SELECT * FROM tags ORDER BY name ASC')
   return { props: { initialTags: rows.map(r => ({ ...r, created_at: r.created_at.toISOString() })), adminPath: (process.env.ADMIN_PATH || 'admin').trim() } }
 }
@@ -20,39 +21,43 @@ export default function TagsAdmin({ initialTags, adminPath }) {
   const [saving, setSaving] = useState(false)
 
   async function createTag(e) {
-    e.preventDefault()
-    if (!name.trim()) return
-    setSaving(true); setError('')
-    const res = await fetch('/api/admin/create-tag', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name.trim(), color }),
-    })
-    const json = await res.json()
-    setSaving(false)
-    if (!res.ok) { setError(json.error || 'Failed'); return }
-    setTags(t => [...t, json].sort((a, b) => a.name.localeCompare(b.name)))
-    setName(''); setColor('#a4f4c4')
+    try {
+      e.preventDefault()
+      if (!name.trim()) return
+      setSaving(true); setError('')
+      const json = await adminRequest('/api/admin/create-tag', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), color }),
+      })
+      setSaving(false)
+      setTags(t => [...t, json].sort((a, b) => a.name.localeCompare(b.name)))
+      setName(''); setColor('#a4f4c4')
+    } catch (error) { setError(error.message) } finally { setSaving(false) }
   }
 
   async function saveEdit(id) {
-    setSaving(true)
-    const res = await fetch(`/api/tags/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(editData),
-    })
-    const json = await res.json()
-    setSaving(false)
-    if (!res.ok) { setError(json.error || 'Failed'); return }
-    setTags(t => t.map(tag => tag.id === id ? json : tag).sort((a, b) => a.name.localeCompare(b.name)))
-    setEditId(null)
+    try {
+      setError('')
+      setSaving(true)
+      const json = await adminRequest(`/api/tags/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editData),
+      })
+      setSaving(false)
+      setTags(t => t.map(tag => tag.id === id ? json : tag).sort((a, b) => a.name.localeCompare(b.name)))
+      setEditId(null)
+    } catch (error) { setError(error.message) } finally { setSaving(false) }
   }
 
   async function deleteTag(id, tagName) {
-    if (!confirm(`Delete tag "${tagName}"?`)) return
-    await fetch(`/api/tags/${id}`, { method: 'DELETE' })
-    setTags(t => t.filter(tag => tag.id !== id))
+    try {
+      if (!confirm(`Delete tag "${tagName}"?`)) return
+      setError('')
+      await adminRequest(`/api/tags/${id}`, { method: 'DELETE' })
+      setTags(t => t.filter(tag => tag.id !== id))
+    } catch (error) { setError(error.message) } finally { setSaving(false) }
   }
 
   return (
@@ -83,7 +88,7 @@ export default function TagsAdmin({ initialTags, adminPath }) {
                 {saving ? 'Adding…' : '+ Add Tag'}
               </button>
             </form>
-            {error && <p className="text-red-400 text-xs font-mono mt-3">[ERROR] {error}</p>}
+            {error && <p role="alert" className="text-red-400 text-xs font-mono mt-3">[ERROR] {error}</p>}
           </div>
 
           {tags.length === 0 ? (

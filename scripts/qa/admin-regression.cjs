@@ -1,3 +1,5 @@
+require('../qa/environment.cjs').verify()
+if(new URL(process.env.QA_BASE_URL).port!=='3100')throw Error('Legacy suite requires owned QA_PORT=3100 fixture server; not part of current CI')
 if (process.env.QA_DISPOSABLE !== '1' || !process.env.QA_PASSWORD)
   throw Error(
     'Use QA_DISPOSABLE=1 and QA_PASSWORD with the isolated local fixture server only.'
@@ -5,7 +7,7 @@ if (process.env.QA_DISPOSABLE !== '1' || !process.env.QA_PASSWORD)
 const { request, chromium } = require('playwright')
 const fs = require('fs')
 ;(async () => {
-  const api = await request.newContext({ baseURL: 'http://localhost:3100' })
+  const api = await request.newContext({ baseURL: 'http://localhost:3100', extraHTTPHeaders: { Origin: 'http://localhost:3100' } })
   const results = []
   const ok = (name, value) => {
     results.push({ name, passed: !!value })

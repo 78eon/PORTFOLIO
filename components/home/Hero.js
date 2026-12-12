@@ -1,60 +1,65 @@
-import dynamic from 'next/dynamic'
-import Icon from '@/components/Icon'
-const NetworkBackground = dynamic(
-  () => import('@/components/visuals/NetworkBackground'),
-  { ssr: false }
-)
-export default function Hero() {
+import Link from "next/link";
+import Icon from "@/components/Icon";
+import Specimen from "@/components/ecosystem/Specimen";
+export default function Hero({ showArtwork = true }) {
   return (
-    <section className="hero" aria-labelledby="hero-heading">
-      <div className="hero-art" aria-hidden="true">
-        <div className="orbital orbital-one" />
-        <div className="orbital orbital-two" />
-        <div className="orbital orbital-three" />
-        <div className="orbital-center">
-          <Icon name="shield" size={64} />
+    <section
+      className={`hero ecosystem-hero ${showArtwork ? "" : "without-specimen"}`}
+      aria-labelledby="hero-heading"
+    >
+      <div className="shell ecosystem-hero-grid">
+        <div className="ecosystem-hero-copy">
+          <h1 id="hero-heading">
+            The anatomy
+            <br />
+            of <em>security.</em>
+          </h1>
+          <p className="hero-description">
+            An independent cybersecurity laboratory.
+            <br />
+            Investigate the system. Question the boundary.
+            <br />
+            Document what the evidence supports.
+          </p>
+          <div className="hero-actions">
+            <Link href="/labs" className="button button-primary">
+              Explore the labs <Icon name="diagonal" size={16} />
+            </Link>
+            <Link href="/reports" className="text-link">
+              Read the assessments <Icon name="diagonal" size={16} />
+            </Link>
+          </div>
         </div>
-        <NetworkBackground />
-        <span className="diagram-caption">
-          CONNECTIONS / EXPLORATION / UNDERSTANDING
-        </span>
+        {showArtwork && (
+          <figure className="ecosystem-hero-specimen">
+            <Specimen id="raven" priority />
+            <figcaption>
+              <span>Raven</span>
+              <span>Threat reporting</span>
+              <Link
+                href="/ecosystem/raven"
+                aria-label="Explore the raven threat-reporting metaphor"
+              >
+                <Icon name="diagonal" size={18} />
+              </Link>
+            </figcaption>
+          </figure>
+        )}
+        <div className="ecosystem-hero-note">
+          <span>Observe. Understand. Defend.</span>
+          <p>
+            Security labs, assessments and field notes — with scope, method and
+            context intact.
+          </p>
+        </div>
       </div>
-      <div className="shell hero-inner">
-        <p className="hero-status">
-          <span /> CYBERSECURITY STUDENT & RESEARCHER
-        </p>
-        <h1 id="hero-heading">
-          <span>Breaking</span>
-          <span>assumptions.</span>
-          <span className="hero-accent">Building resilience.</span>
-        </h1>
-        <p className="hero-description">
-          A closer look at how systems break.
-          <br />
-          Practical labs, CTF writeups, and vulnerability research—documented
-          along the way. Explore how security disciplines connect below.
-        </p>
-        <div className="hero-actions">
-          <a className="button button-primary" href="#cyber-explorer">
-            Explore security domains <Icon name="down" size={17} />
-          </a>
-          <a
-            className="button button-quiet"
-            href="https://github.com/78eon"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Icon name="github" size={17} /> View GitHub{' '}
-            <Icon name="diagonal" size={15} />
-          </a>
-        </div>
-        <div className="hero-bottom">
-          <span>Curiosity. Evidence. Understanding.</span>
-          <a href="#featured">
-            Explore the field notes <Icon name="down" size={14} />
-          </a>
-        </div>
+      <div className="shell hero-colophon">
+        <span>NEON — The Anatomy of Security</span>
+        <Link href="/ecosystem">
+          Discover the cybersecurity ecosystem{" "}
+          <Icon name="diagonal" size={14} />
+        </Link>
       </div>
     </section>
-  )
+  );
 }

@@ -1,3 +1,5 @@
+import { adminRequest } from '@/lib/adminRequest'
+import { publicCertification } from '@/lib/certificationSecurity'
 import { dateOnly } from '@/lib/date'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -6,7 +8,7 @@ import db from '@/lib/db'
 import { checkAuth } from '@/lib/authGuard'
 
 export async function getServerSideProps({ req }) {
-  if (!checkAuth(req)) return { redirect: { destination: '/login', permanent: false } }
+  if (!(await checkAuth(req))) return { redirect: { destination: '/login', permanent: false } }
   const { rows } = await db.query('SELECT * FROM certifications ORDER BY sort_order ASC, issue_date DESC')
   return {
     props: {
@@ -58,7 +60,7 @@ const inputCls = 'w-full bg-[var(--background)] border border-[var(--border)] ro
             <input type="url" id={`${formId}-badge_url`} value={data.badge_url} onChange={e => setData('badge_url', e.target.value)} className={inputCls} placeholder="https://images.credly.com/..." />
           </div>
         </div>
-        {error && <p className="text-red-400 text-xs font-mono mb-3">[ERROR] {error}</p>}
+        {error && <p role="alert" className="text-red-400 text-xs font-mono mb-3">[ERROR] {error}</p>}
         <button type="submit" disabled={saving} className="bg-[var(--accent)] text-black font-bold text-sm px-5 py-2 rounded hover:bg-[var(--accent-hover)] disabled:opacity-40 transition-colors">
           {saving ? 'Saving…' : label}
         </button>
@@ -87,38 +89,42 @@ export default function CertificationsAdmin({ initialCerts, adminPath }) {
   }
 
   async function createCert(e) {
-    e.preventDefault()
-    setSaving(true); setError('')
-    const res = await fetch('/api/admin/create-cert', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, sort_order: parseInt(form.sort_order) || 0 }),
-    })
-    const json = await res.json()
-    setSaving(false)
-    if (!res.ok) { setError(json.error || 'Failed'); return }
-    setCerts(c => [...c, normCert(json)].sort((a, b) => (a.sort_order - b.sort_order) || (b.issue_date > a.issue_date ? 1 : -1)))
-    setForm(EMPTY_CERT)
+    try {
+      e.preventDefault()
+      setSaving(true); setError('')
+      const json = await adminRequest('/api/admin/create-cert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, sort_order: Number(form.sort_order) }),
+      })
+      setSaving(false)
+      setCerts(c => [...c, normCert(json)].sort((a, b) => (a.sort_order - b.sort_order) || (b.issue_date > a.issue_date ? 1 : -1)))
+      setForm(EMPTY_CERT)
+    } catch (error) { setError(error.message) } finally { setSaving(false) }
   }
 
   async function saveEdit(id) {
-    setSaving(true)
-    const res = await fetch(`/api/certifications/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...editData, sort_order: parseInt(editData.sort_order) || 0 }),
-    })
-    const json = await res.json()
-    setSaving(false)
-    if (!res.ok) { setError(json.error || 'Failed'); return }
-    setCerts(c => c.map(cert => cert.id === id ? normCert(json) : cert).sort((a, b) => (a.sort_order - b.sort_order) || (b.issue_date > a.issue_date ? 1 : -1)))
-    setEditId(null)
+    try {
+      setError('')
+      setSaving(true)
+      const json = await adminRequest(`/api/certifications/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...Object.fromEntries(Object.keys(EMPTY_CERT).map(key => [key, editData[key]])), sort_order: Number(editData.sort_order) }),
+      })
+      setSaving(false)
+      setCerts(c => c.map(cert => cert.id === id ? normCert(json) : cert).sort((a, b) => (a.sort_order - b.sort_order) || (b.issue_date > a.issue_date ? 1 : -1)))
+      setEditId(null)
+    } catch (error) { setError(error.message) } finally { setSaving(false) }
   }
 
   async function deleteCert(id, name) {
-    if (!confirm(`Delete "${name}"?`)) return
-    await fetch(`/api/certifications/${id}`, { method: 'DELETE' })
-    setCerts(c => c.filter(cert => cert.id !== id))
+    try {
+      if (!confirm(`Delete "${name}"?`)) return
+      setError('')
+      await adminRequest(`/api/certifications/${id}`, { method: 'DELETE' })
+      setCerts(c => c.filter(cert => cert.id !== id))
+    } catch (error) { setError(error.message) } finally { setSaving(false) }
   }
 
 
@@ -141,7 +147,7 @@ export default function CertificationsAdmin({ initialCerts, adminPath }) {
             <p className="text-[var(--muted)] font-mono text-sm text-center py-12">No certifications yet.</p>
           ) : (
             <div className="space-y-4">
-              {certs.map(cert => (
+              {certs.map(publicCertification).map(cert => (
                 <div key={cert.id} className="border border-[var(--border)] bg-[var(--surface)] rounded-lg p-5">
                   {editId === cert.id ? (
                     <>

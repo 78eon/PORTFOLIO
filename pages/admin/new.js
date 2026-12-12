@@ -1,3 +1,4 @@
+import { adminRequest } from '@/lib/adminRequest'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
@@ -6,7 +7,7 @@ import WriteupForm from '@/components/WriteupForm'
 import { checkAuth } from '@/lib/authGuard'
 
 export async function getServerSideProps({ req }) {
-  if (!checkAuth(req)) return { redirect: { destination: '/login', permanent: false } }
+  if (!(await checkAuth(req))) return { redirect: { destination: '/login', permanent: false } }
   return { props: { adminPath: (process.env.ADMIN_PATH || 'admin').trim() } }
 }
 
@@ -14,13 +15,11 @@ export default function NewWriteup({ adminPath }) {
   const router = useRouter()
 
   async function handleSubmit(data) {
-    const res = await fetch('/api/admin/create', {
+    await adminRequest('/api/admin/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     })
-    const json = await res.json()
-    if (!res.ok) throw new Error(json.error || 'Failed to create writeup')
     router.push(`/${adminPath}`)
   }
 

@@ -1,0 +1,12 @@
+name: NEON JavaScript security analysis
+queries:
+  - uses: security-extended
+paths:
+  - pages
+  - components
+  - lib
+  - server
+  - proxy.js
+  - next.config.mjs
+  - scripts
+# Test/operation code remains in scope; fixtures are not a blanket exclusion.

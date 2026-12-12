@@ -1,3 +1,8 @@
+import EcosystemMarks from '@/components/ecosystem/EcosystemMarks'
+import ReferenceList from '@/components/content/ReferenceList'
+import { publicPage } from '@/lib/publicPage'
+import { withAvailability } from '@/components/ContentAvailability'
+import { publicRecord } from '@/lib/content/public'
 import { dateOnly } from '@/lib/date'
 import SiteHeader from '@/components/layout/SiteHeader'
 import SiteFooter from '@/components/layout/SiteFooter'
@@ -79,15 +84,10 @@ function useActiveHeading(headings) {
   return active
 }
 
-export async function getStaticPaths() {
-  const { rows } = await db.query('SELECT slug FROM notes WHERE published = true')
-  return { paths: rows.map(r => ({ params: { slug: r.slug } })), fallback: 'blocking' }
-}
-
-export async function getStaticProps({ params }) {
+async function loadPublicPage({ params }) {
   const { rows } = await db.query('SELECT * FROM notes WHERE slug = $1 AND published = true', [params.slug])
   if (!rows.length) return { notFound: true }
-  const n = rows[0]
+  const n = publicRecord(rows[0])
 
   const contentHtml = renderMarkdown(n.content || '')
   const examplesHtml = renderMarkdown(n.examples || '')
@@ -110,11 +110,12 @@ export async function getStaticProps({ params }) {
       headings,
       mins,
     },
-    revalidate: 60,
   }
 }
 
-export default function NoteDetail({ note, contentHtml, examplesHtml, headings, mins }) {
+export const getServerSideProps = publicPage(loadPublicPage)
+
+function NoteDetail({ note, contentHtml, examplesHtml, headings, mins }) {
   const activeId = useActiveHeading(headings)
   const s = S(note.category)
 
@@ -173,6 +174,8 @@ export default function NoteDetail({ note, contentHtml, examplesHtml, headings, 
 
         {/* Body — 2 col: article + sidebar */}
         <main id="main-content" tabIndex={-1} className="max-w-7xl mx-auto px-6 py-12">
+          <EcosystemMarks ids={note.ecosystem_ids}/>
+
           <div className="flex gap-12 items-start">
 
             {/* Article */}
@@ -198,17 +201,7 @@ export default function NoteDetail({ note, contentHtml, examplesHtml, headings, 
                     <span className="text-[var(--accent)] font-mono text-xs tracking-widest">{'// REFERENCES'}</span>
                     <div className="flex-1 h-px bg-gradient-to-r from-[var(--border)] to-transparent" />
                   </div>
-                  <ul className="space-y-2">
-                    {note.refs.map((ref, i) => (
-                      <li key={i}>
-                        <a href={ref.url} target="_blank" rel="noopener noreferrer"
-                          className="flex items-center gap-3 text-[var(--muted)] hover:text-[var(--accent)] transition-colors text-sm font-mono group py-1">
-                          <span className="text-[var(--accent)] group-hover:translate-x-0.5 transition-transform">→</span>
-                          <span className="group-hover:underline underline-offset-2">{ref.label || ref.url}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+                  <ReferenceList references={note.refs} />
                 </div>
               )}
 
@@ -218,7 +211,7 @@ export default function NoteDetail({ note, contentHtml, examplesHtml, headings, 
                   <span className="group-hover:-translate-x-0.5 transition-transform">←</span> All notes
                 </Link>
                 <span className="text-[var(--muted)] text-xs font-mono">
-                  Updated {new Date(note.updated_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                  Updated {new Date(note.updated_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}
                 </span>
               </div>
             </article>
@@ -236,3 +229,5 @@ export default function NoteDetail({ note, contentHtml, examplesHtml, headings, 
     </>
   )
 }
+
+export default withAvailability(NoteDetail)

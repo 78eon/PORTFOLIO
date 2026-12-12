@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "release/neon-public-v1": false,
+      "release/neon-public-v1-0": false
+    }
+  }
+}

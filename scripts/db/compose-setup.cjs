@@ -1,0 +1,12 @@
+const { Pool } = require('pg')
+const fs = require('node:fs')
+const { migrate, safeTarget } = require('./migrate.cjs')
+const url = new URL(safeTarget())
+if (process.env.DEVELOPMENT_DATABASE !== '1' || url.pathname !== '/neon_dev') throw new Error('Disposable development only')
+const pool = new Pool({ connectionString: url.href })
+;(async () => {
+  await migrate(pool)
+  if (!(await pool.query("SELECT 1 FROM pg_roles WHERE rolname='neon_dev_runtime'")).rowCount) await pool.query(fs.readFileSync('db/local_roles.sql','utf8'))
+  await pool.query('GRANT SELECT,INSERT,UPDATE,DELETE ON reports,admin_mfa_uses TO neon_dev_runtime')
+  console.log('Development schema and runtime role ready')
+})().catch(() => { console.error('Development setup failed'); process.exitCode=1 }).finally(()=>pool.end())

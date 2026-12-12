@@ -1,3 +1,5 @@
+require('../qa/environment.cjs').verify()
+if(new URL(process.env.QA_BASE_URL).port!=='3100')throw Error('Legacy suite requires owned QA_PORT=3100 fixture server; not part of current CI')
 if (process.env.QA_DISPOSABLE !== '1' || !process.env.QA_PASSWORD)
   throw Error(
     'Use QA_DISPOSABLE=1 and QA_PASSWORD with the isolated local fixture server only.'

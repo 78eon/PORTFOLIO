@@ -1,3 +1,12 @@
+import EcosystemMarks from '@/components/ecosystem/EcosystemMarks'
+import LabContextSections from '@/components/content/LabContextSections'
+import { presentReport } from '@/server/reportPresentation'
+import { LAB_SECTIONS } from '@/lib/content/contracts'
+import ReferenceList from '@/components/content/ReferenceList'
+import { publicPage } from '@/lib/publicPage'
+import { withAvailability } from '@/components/ContentAvailability'
+import { renderMarkdown } from '@/lib/md'
+import { publicRecord } from '@/lib/content/public'
 import { dateOnly } from '@/lib/date'
 import SiteHeader from '@/components/layout/SiteHeader'
 import SiteFooter from '@/components/layout/SiteFooter'
@@ -60,18 +69,13 @@ function Section({ label, children }) {
   )
 }
 
-export async function getStaticPaths() {
-  const { rows } = await db.query('SELECT slug FROM writeups WHERE published = true')
-  return { paths: rows.map(r => ({ params: { slug: r.slug } })), fallback: 'blocking' }
-}
-
-export async function getStaticProps({ params }) {
+async function loadPublicPage({ params }) {
   const { rows } = await db.query(
     'SELECT * FROM writeups WHERE slug = $1 AND published = true',
     [params.slug]
   )
   if (!rows.length) return { notFound: true }
-  const w = rows[0]
+  const w = publicRecord(rows[0])
 
   let screenshots = w.screenshots || []
   if (!screenshots.length && w.screenshot_urls?.length) {
@@ -80,6 +84,7 @@ export async function getStaticProps({ params }) {
 
   return {
     props: {
+      labPresentation: w.lab_details?.format==='lab'?presentReport({title:'Laboratory context',report_type:w.lab_details.category,sections:LAB_SECTIONS.map(key=>({title:key.replaceAll('_',' '),content:w.lab_details[key]||''})),findings:w.lab_details.findings||[]}):null,
       writeup: {
         ...w,
         lab_date: dateOnly(w.lab_date),
@@ -95,11 +100,12 @@ export async function getStaticProps({ params }) {
         key_takeaways: w.key_takeaways || null,
       },
     },
-    revalidate: 60,
   }
 }
 
-export default function WriteupDetail({ writeup }) {
+export const getServerSideProps = publicPage(loadPublicPage)
+
+function WriteupDetail({ writeup, labPresentation }) {
   const date = new Date(writeup.lab_date).toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
   })
@@ -116,6 +122,7 @@ export default function WriteupDetail({ writeup }) {
         <SiteHeader />
 
         <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-6 pt-14 pb-24">
+
 
           {/* Header */}
           <div className="mb-12 relative">
@@ -149,6 +156,7 @@ export default function WriteupDetail({ writeup }) {
             </div>
           </div>
 
+          <EcosystemMarks ids={writeup.ecosystem_ids}/>
           {/* Meta bar */}
           {(writeup.cvss_score !== null || writeup.lab_environment) && (
             <div className="flex flex-wrap gap-6 mb-10 border border-[var(--border)] bg-[var(--surface)] rounded-xl px-6 py-5">
@@ -175,12 +183,13 @@ export default function WriteupDetail({ writeup }) {
           )}
 
           {/* Overview */}
-          <Section label="// VULNERABILITY OVERVIEW">
+          <Section label={writeup.lab_details?.format==='lab'?'OVERVIEW':'VULNERABILITY OVERVIEW'}>
             <p className="text-[var(--secondary)] leading-relaxed text-[15px]">{writeup.overview}</p>
           </Section>
 
+          <LabContextSections presentation={labPresentation} placement="before"/>
           {/* Impact */}
-          <Section label="// IMPACT ASSESSMENT">
+          {(!writeup.lab_details?.format||['impact_confidentiality','impact_integrity','impact_availability'].some(key=>writeup[key]&&writeup[key]!=='None'))&&<Section label="// IMPACT ASSESSMENT">
             <div className="border border-[var(--border)] bg-[var(--surface)] rounded-xl overflow-hidden">
               {[
                 ['Confidentiality', writeup.impact_confidentiality],
@@ -206,35 +215,33 @@ export default function WriteupDetail({ writeup }) {
                 </div>
               ))}
             </div>
-          </Section>
+          </Section>}
 
           {/* Attack vector */}
-          <Section label="// ATTACK VECTOR / ENTRY POINT">
+          {writeup.attack_vector&&<Section label="// ATTACK VECTOR / ENTRY POINT">
             <p className="text-[var(--secondary)] leading-relaxed text-[15px]">{writeup.attack_vector}</p>
-          </Section>
+          </Section>}
+
+          {writeup.report_markdown && <Section label="// RESEARCH REPORT"><div className="prose-note" dangerouslySetInnerHTML={{ __html: renderMarkdown(writeup.report_markdown) }} /></Section>}
 
           {/* Exploitation */}
-          <Section label="// EXPLOITATION WALKTHROUGH">
+          <Section label="TECHNICAL WALKTHROUGH">
             <div className="relative bg-[var(--background)] border border-[var(--border)] rounded-xl overflow-hidden">
               <div className="flex items-center gap-2 px-5 py-3 border-b border-[var(--border)] bg-[var(--surface)]">
-                <div className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
-                <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/60" />
-                <div className="w-2.5 h-2.5 rounded-full bg-green-500/60" />
-                <span className="ml-2 text-[var(--muted)] text-xs font-mono">walkthrough.sh</span>
+                <span className="ml-2 text-[var(--muted)] text-xs font-mono">Commands, observations & evidence</span>
               </div>
-              <pre className="text-[var(--secondary)] text-sm font-mono whitespace-pre-wrap leading-relaxed p-5 overflow-x-auto">
-                {writeup.exploitation_walkthrough}
-              </pre>
+              <div className="prose-note p-5" dangerouslySetInnerHTML={{ __html: renderMarkdown(writeup.exploitation_walkthrough) }} />
             </div>
           </Section>
 
+          <LabContextSections presentation={labPresentation} placement="after"/>
           {/* Mitigation */}
-          <Section label="// MITIGATION APPLIED">
+          {writeup.mitigation&&<Section label="REMEDIATION & DEFENSIVE RECOMMENDATIONS">
             <div className="relative border border-[var(--accent)]/20 bg-[var(--accent)]/5 rounded-xl p-5 overflow-hidden">
               <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-gradient-to-b from-transparent via-[var(--accent)] to-transparent" />
               <p className="text-[var(--secondary)] leading-relaxed text-[15px] pl-4">{writeup.mitigation}</p>
             </div>
-          </Section>
+          </Section>}
 
           {/* Key takeaways */}
           {writeup.key_takeaways && (
@@ -268,21 +275,7 @@ export default function WriteupDetail({ writeup }) {
           {/* References */}
           {writeup.refs?.length > 0 && (
             <Section label="// REFERENCES">
-              <ul className="space-y-2">
-                {writeup.refs.map((ref, i) => (
-                  <li key={i}>
-                    <a
-                      href={ref.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-3 text-[var(--muted)] hover:text-[var(--accent)] transition-colors text-sm font-mono group py-1"
-                    >
-                      <span className="text-[var(--accent)] group-hover:translate-x-0.5 transition-transform">→</span>
-                      <span className="group-hover:underline underline-offset-2">{ref.label || ref.url}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <ReferenceList references={writeup.refs} />
             </Section>
           )}
 
@@ -293,12 +286,15 @@ export default function WriteupDetail({ writeup }) {
               All writeups
             </Link>
             <span className="text-[var(--muted)] text-xs font-mono">
-              {new Date(writeup.updated_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+              {new Date(writeup.updated_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}
             </span>
           </div>
-        </main>
+
+</main>
         <SiteFooter />
       </div>
     </>
   )
 }
+
+export default withAvailability(WriteupDetail)

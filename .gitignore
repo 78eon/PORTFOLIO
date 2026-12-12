@@ -46,3 +46,40 @@ next-env.d.ts
 # Reinstallable project-local design tools and private hook consent
 /.agents/skills/impeccable/
 /.impeccable/config.local.json
+
+# Sanitized configuration template
+!.env.example
+
+# Owned disposable QA infrastructure, private logs and reinstallable scanner binaries
+/.qa/
+
+# Private development and generated evidence are not release inputs.
+/.codex/
+/.agents/
+/.impeccable/
+/DEVELOPMENT_PROGRESS.md
+/MASTER_DEVELOPMENT_SPECIFICATION.md
+/PREVIOUS_SECURITY_FINDINGS.md
+/BASELINE.md
+/CHANGE_REPORT.md
+/VALIDATION.md
+/CLAUDE.md
+/AGENTS.md
+/CONTRIBUTING.md
+/DESIGN.md
+/PRODUCT.md
+/docs/
+/scripts/qa/README.md
+/scripts/evidence-tests/README.md
+/docs/audit/
+/docs/qa/
+/docs/security/RISK_REGISTER.md
+/neon-cyber-webgl/
+/neon-cyber-webgl.zip
+*.key
+*.p12
+*.pfx
+*.dump
+*.backup
+*.sql.gz
+*.log

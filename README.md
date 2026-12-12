@@ -1,46 +1,47 @@
-# NEON — Security research & field notes
+# NEON — The Anatomy of Security
 
-A personal portfolio for practical cybersecurity labs, CTF writeups, vulnerability research, and learning notes. Built with Next.js 16 Pages Router, React 19, Tailwind CSS 4, and PostgreSQL.
+NEON is an independent cybersecurity laboratory, technical knowledge platform and
+security reporting workspace. It brings practical labs, Field Notes and structured
+assessment reports together in a dark editorial interface with a clean print layout.
 
-## Local development
+The ECOSYSTEM field guide uses 24 original animal illustrations as optional educational
+metaphors. They complement conventional security terminology and never replace findings,
+evidence or severity classifications.
 
-Install with `npm ci`, configure a reachable PostgreSQL database in `.env.local`, and run `npm run dev`. Open http://localhost:3000. The existing schema/migrations are under `db/`; applying them remains an explicit operator action.
+## Capabilities
 
-Required environment names: `DATABASE_URL`, `ADMIN_PASSWORD`, `ADMIN_PATH`. Cloudinary uploads additionally use `CLOUDINARY_CLOUD_NAME` and `CLOUDINARY_UPLOAD_PRESET`. Do not commit environment values. The existing Docker Compose workflow can be launched with `docker compose up --build` when Docker is available.
+- Publish laboratories and technical notes with searchable public archives.
+- Author assessments and structured findings in a private Administrative Studio.
+- Maintain separate private working reports and explicitly authored public editions.
+- Preview, publish, withdraw and print approved content.
 
-Run `npm run lint` and `npm run build` for validation. The production build requires database access to generate public research pages. Run `npm start` after a successful build.
+## Development
 
-## Redesign documentation
-
-- [Product context](PRODUCT.md)
-- [Design system, components, and motion](DESIGN.md)
-- [Baseline behavior and existing failures](BASELINE.md)
-- [Validation evidence and limitations](VALIDATION.md)
-- [Change inventory and pull request summary](CHANGE_REPORT.md)
-
-The redesign uses CSS and Canvas motion and preserves the existing database schema and APIs. QA used a disposable database; no production deployment was performed.
-
-## Impeccable and animation tooling
-
-Motion is installed as a dependency for presentation-layer work. Current effects continue to use CSS and Canvas; installing Motion does not add it to the client bundle unless imported. Homepage data loading remains PostgreSQL-backed `getStaticProps` with `revalidate: 60`.
-
-Install the project-local Codex tooling after cloning:
+Built with Next.js, React and PostgreSQL. Use Node.js 24.21.0. Local integration tests
+also require PostgreSQL 18 server/client tools, OpenSSL and an unprivileged Linux account.
 
 ```sh
 npm ci
-npx impeccable install --providers=codex --project --yes
+npm run lint
+npm run test:unit
+npm run test:all
 ```
 
-The local Impeccable package/engine is regenerable and ignored by Git; the Codex hook manifest and shared hook settings are tracked. On the next agent turn, invoke `$impeccable init` to review product context and `$impeccable hooks on` to enable/repair hooks. These are agent-chat commands, not shell commands. The existing PRODUCT.md and DESIGN.md provide the initialized context.
+The full test runner creates and cleans up its own disposable database and local server.
+Playwright browser binaries must be installed with `npx playwright install chromium`;
+the extended PDF checks also require Poppler tools. Security assurance tools can be
+installed with `npm run qa:tools` on supported Linux systems.
 
-The hook is enabled for this checkout. Codex requires approving a new hook through its `/hooks` interface before it can run automatically; project configuration does not bypass that approval. A direct shell status check is:
+Application runtime configuration is described by [.env.example](.env.example).
+Keep actual credentials outside Git. Use `npm run dev` for local development and
+`npm run build` for the production Webpack build. Hosted databases require a separately
+reviewed migration procedure; the local migration guard must remain enabled.
 
-```sh
-.agents/skills/impeccable/scripts/impeccable hooks status
-```
+## Security and distribution
 
-## Cybersecurity domain explorer
+See [SECURITY.md](SECURITY.md) for responsible reporting and [LICENSING.md](LICENSING.md)
+for software and artwork terms. Third-party [font notices](public/fonts/FONT-SOURCES.md)
+remain applicable. Publication does not grant a project-level reuse licence.
 
-The homepage now includes a native React/Three.js educational map at `/#cyber-explorer`, with seven selectable domains, HTML concept/camera controls and a complete static fallback. Graphs are illustrative, not operational telemetry. Mobile and reduced-motion users start with the static view and can opt into 3D. Existing PostgreSQL ISR and portfolio workflows are preserved.
-
-See [integration architecture, changed files and validation](docs/WEBGL_INTEGRATION.md) and [local QA commands](scripts/qa/README.md).
+NEON does not claim security certification or approval to store confidential client
+assessments. Deployment and provider controls require independent verification.
