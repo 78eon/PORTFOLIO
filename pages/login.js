@@ -2,6 +2,17 @@ import { useState } from 'react'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
 
+function safeRedirect(value) {
+  if (typeof value !== 'string') return '/admin'
+  try {
+    const target = new URL(value, window.location.origin)
+    if (target.origin !== window.location.origin) return '/admin'
+    return `${target.pathname}${target.search}${target.hash}`
+  } catch {
+    return '/admin'
+  }
+}
+
 export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -19,7 +30,7 @@ export default function Login() {
     })
     setLoading(false)
     if (res.ok) {
-      router.push(router.query.from || '/admin')
+      router.push(safeRedirect(router.query.from))
     } else {
       setError('Wrong password. Try again.')
     }
