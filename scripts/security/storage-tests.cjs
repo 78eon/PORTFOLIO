@@ -56,7 +56,7 @@ test('storage validation and provider failures',async t=>{
    release.forEach(fn=>fn());await Promise.all([first,second])
    cloudinary.api.resource=async()=>resource(asset);await verifyUpload(asset)
   })
-  for(const url of ['https://evil.invalid/a.png','http://res.cloudinary.com/qa-cloud/image/upload/a.png','https://user:pass@res.cloudinary.com/qa-cloud/image/upload/a.png','https://res.cloudinary.com/qa-cloud/../private/a.png','https://res.cloudinary.com/qa-cloud/image/upload/a.png?token=secret'])await t.test('unsafe public provider URL '+new URL(url).hostname,async()=>{
+  for(const url of ['https://resXcloudinary.com/qa-cloud/image/upload/a.png','https://res.cloudinary.com.evil.invalid/qa-cloud/image/upload/a.png','https://evil.invalid/https://res.cloudinary.com/qa-cloud/image/upload/a.png','https://evil.invalid/a.png','http://res.cloudinary.com/qa-cloud/image/upload/a.png','https://user:pass@res.cloudinary.com/qa-cloud/image/upload/a.png','https://res.cloudinary.com/qa-cloud/../private/a.png','https://res.cloudinary.com/qa-cloud/image/upload/a.png?token=secret'])await t.test('unsafe public provider URL '+new URL(url).hostname,async()=>{
    cloudinary.uploader.upload=async()=>({type:'upload',resource_type:'image',format:'png',public_id:'neon/public/'+id,secure_url:url})
    await assert.rejects(createPublicCopy({...asset,format:'png'}),e=>e.status===502)
   })
@@ -65,7 +65,7 @@ test('storage validation and provider failures',async t=>{
     assert.deepEqual(options.transformation[1].flags,['strip_profile','force_strip'])
     return {type:'upload',resource_type:'image',format:'png',public_id:'neon/public/'+id,secure_url:'https://res.cloudinary.com/qa-cloud/image/upload/v1/neon/public/'+id+'.png'}
    }
-   assert.match((await createPublicCopy({...asset,format:'png'})).url,/res.cloudinary.com/)
+   assert.equal(new URL((await createPublicCopy({...asset,format:'png'})).url).origin,'https://res.cloudinary.com')
   })
   await t.test('real DB upload API auth, revocation, origin, legacy transport, quota and verified registration',async()=>{
    const db=require('../../lib/db').default,auth=require('../../lib/authGuard'),{randomUUID,createHash}=require('node:crypto')

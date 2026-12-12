@@ -1,4 +1,6 @@
-require('../qa/environment.cjs').verify()
+const qaState = require('../qa/environment.cjs').verify()
+const output = require('./private-files.cjs').privateDirectory(qaState.state, 'portfolio')
+const path = require('node:path')
 if(new URL(process.env.QA_BASE_URL).port!=='3100')throw Error('Legacy suite requires owned QA_PORT=3100 fixture server; not part of current CI')
 if (process.env.QA_DISPOSABLE !== '1' || !process.env.QA_PASSWORD)
   throw Error(
@@ -20,7 +22,7 @@ const fs = require('fs')
   await page.goto('http://localhost:3100/', { waitUntil: 'load' })
   await page.getByRole('button', { name: 'Decline', exact: true }).click()
   await page.screenshot({
-    path: '/home/god/Desktop/portfolio/.impeccable/review/desktop.png',
+    path: path.join(output, 'desktop.png'),
     fullPage: true,
   })
   const checks = []
@@ -66,7 +68,7 @@ const fs = require('fs')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze()
   fs.writeFileSync(
-    '/tmp/neon-axe-home.json',
+    path.join(output, 'axe-home.json'),
     JSON.stringify(axe.violations, null, 2)
   )
   for (const width of [768, 390, 320]) {
@@ -79,7 +81,7 @@ const fs = require('fs')
       )
     )
     await page.screenshot({
-      path: `/home/god/Desktop/portfolio/.impeccable/review/${width === 390 ? 'mobile' : 'width-' + width}.png`,
+      path: path.join(output, `${width === 390 ? 'mobile' : 'width-' + width}.png`),
       fullPage: true,
     })
   }
@@ -146,7 +148,7 @@ const fs = require('fs')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze()
     fs.writeFileSync(
-      '/tmp/neon-axe-' + route.replaceAll('/', '-') + '.json',
+      path.join(output, 'axe-' + route.replaceAll('/', '-') + '.json'),
       JSON.stringify(scan.violations, null, 2)
     )
   }

@@ -1,4 +1,5 @@
-require('../qa/environment.cjs').verify()
+const qaState = require('../qa/environment.cjs').verify()
+const providerRoot = require('../qa/private-files.cjs').privateDirectory(qaState.state, 'evidence-provider')
 if(new URL(process.env.QA_BASE_URL).port!=='3100')throw Error('Legacy suite requires owned QA_PORT=3100 fixture server; not part of current CI')
 if (process.env.QA_DISPOSABLE !== '1' || !process.env.QA_PASSWORD)
   throw Error('Disposable QA environment required')
@@ -20,10 +21,10 @@ function check(name, value) {
   if (!value) throw Error(name)
 }
 function store(id, buffer, mime) {
-  fs.mkdirSync('/tmp/evidence-provider', { recursive: true })
+  // Shared provider fixtures live only inside this owned private QA run.
   fs.writeFileSync(
     path.join(
-      '/tmp/evidence-provider',
+      providerRoot,
       crypto.createHash('sha256').update(id).digest('hex') + '.json',
     ),
     JSON.stringify({
@@ -37,6 +38,7 @@ function store(id, buffer, mime) {
               ? 'png'
               : undefined,
     }),
+    { mode: 0o600, flag: 'wx' },
   )
 }
 function crc32(buffer) {
@@ -236,7 +238,7 @@ function largePng(w = 1400, h = 1000) {
     if (req.url().includes('/download?')) {
       const u = new URL(req.url())
       const file = path.join(
-        '/tmp/evidence-provider',
+        providerRoot,
         crypto
           .createHash('sha256')
           .update(u.searchParams.get('public_id'))
@@ -561,7 +563,9 @@ function largePng(w = 1400, h = 1000) {
     saved.title === 'QA imported package' &&
       Number(saved.cvss_score) === 7.5 &&
       saved.evidence_ids.length >= 4 &&
-      saved.report_markdown.includes('https://res.cloudinary.com/'),
+      (saved.report_markdown.match(/https:\/\/[^\s)]+/g) || []).some(
+        (value) => new URL(value).origin === 'https://res.cloudinary.com',
+      ),
   )
   check(
     'unpublished report remains hidden after import',

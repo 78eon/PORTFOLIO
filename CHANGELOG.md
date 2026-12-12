@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Harden local QA file handling and URL assertions; restore readable source for security extraction.
 - Laboratory and technical-note publishing with preserved legacy permalinks.
 - Structured reports/findings, private working content and independent public editions.
 - Explicit publication/withdrawal, authenticated previews and browser printing.

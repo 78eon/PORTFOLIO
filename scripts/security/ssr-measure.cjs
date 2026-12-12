@@ -1,6 +1,6 @@
-require('../qa/environment.cjs').verify()
+const qaState=require('../qa/environment.cjs').verify()
 const {Pool}=require('pg'),fs=require('node:fs'),{chromium}=require('playwright')
-const base=process.env.QA_BASE_URL||'http://localhost:3199',file=require('node:path').join(process.env.QA_STATE_DIR||require('node:os').tmpdir(),'perf-fixtures.json')
+const base=qaState.base,file=require('node:path').join(require('../qa/private-files.cjs').privateDirectory(qaState.state,'ssr'),'perf-fixtures.json')
 if(process.env.QA_DISPOSABLE!=='1'||new URL(process.env.DATABASE_URL).hostname!=='127.0.0.1')throw Error('Disposable QA only')
 const db=new Pool({connectionString:process.env.DATABASE_URL})
 const percentile=(a,p)=>[...a].sort((x,y)=>x-y)[Math.ceil(a.length*p)-1]
@@ -12,7 +12,7 @@ const percentile=(a,p)=>[...a].sort((x,y)=>x-y)[Math.ceil(a.length*p)-1]
    const sql=kind==='notes'?"INSERT INTO notes(title,slug,category,published,content,summary) VALUES($1,$2,'Other',true,$3,'Synthetic benchmark only') RETURNING id": "INSERT INTO writeups(title,slug,category,published,lab_date,overview,attack_vector,exploitation_walkthrough,mitigation) VALUES($1,$2,'Web',true,CURRENT_DATE,'Synthetic benchmark only','test',$3,'test') RETURNING id"
    const row=(await db.query(sql,[`Synthetic benchmark ${i}`,slug,'## Controlled technical content\n\n```sh\ncurl https://example.invalid\n```\n\n'+('Local benchmark content. '.repeat(150))])).rows[0];rows.push({kind,slug,id:row.id})
   }
-  fs.writeFileSync(file,JSON.stringify(rows));console.log('Seeded 40 synthetic published fixtures');return
+  fs.writeFileSync(file,JSON.stringify(rows),{flag:'wx',mode:0o600});console.log('Seeded 40 synthetic published fixtures');return
  }
  const rows=JSON.parse(fs.readFileSync(file))
  if(process.argv[2]==='cleanup'){for(const r of rows)await db.query(`DELETE FROM ${r.kind} WHERE id=$1`,[r.id]);fs.unlinkSync(file);console.log('Removed owned benchmark fixtures');return}

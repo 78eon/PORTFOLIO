@@ -1,11 +1,10 @@
 const fs = require('node:fs'), path = require('node:path')
 const { execFileSync } = require('node:child_process')
+const { readPrivateFile } = require('./private-files.cjs')
 function descriptor() {
   const filename=process.env.QA_ENV_FILE
   if(!filename)throw Error('Owned QA environment required. Use npm test or npm run test:all.')
-  const stat=fs.lstatSync(filename)
-  if(!stat.isFile()||stat.isSymbolicLink()||(stat.mode&0o077)||stat.uid!==process.getuid?.())throw Error('QA descriptor must be a private owned regular file')
-  const data=JSON.parse(fs.readFileSync(filename,'utf8'))
+  const data=JSON.parse(readPrivateFile(filename))
   const url=new URL(data.database)
   if(data.version!==1||!/^[a-f0-9]{64}$/.test(data.marker)||url.hostname!=='127.0.0.1'||url.username!=='neon_qa'||url.password||url.search||url.hash||!/^\/neon_security_[a-z0-9_]+$/.test(url.pathname)||!path.isAbsolute(data.pgData)||!path.isAbsolute(data.pgBin))throw Error('Invalid disposable descriptor')
   const base=new URL(data.base)

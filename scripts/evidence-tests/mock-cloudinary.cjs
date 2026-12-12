@@ -1,4 +1,5 @@
-require('../qa/environment.cjs').verify()
+const qaState = require('../qa/environment.cjs').verify()
+const providerRoot = require('../qa/private-files.cjs').privateDirectory(qaState.state, 'evidence-provider')
 if(new URL(process.env.QA_BASE_URL).port!=='3100')throw Error('Legacy suite requires owned QA_PORT=3100 fixture server; not part of current CI')
 // Test-server preloader only. Never set NODE_OPTIONS to this in deployment.
 if (
@@ -10,7 +11,7 @@ const fs = require('node:fs'),
   path = require('node:path'),
   crypto = require('node:crypto')
 const c = require('cloudinary').v2
-const root = '/tmp/evidence-provider'
+const root = providerRoot
 function asset(id) {
   return JSON.parse(
     fs.readFileSync(

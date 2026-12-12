@@ -1,9 +1,9 @@
-require('../qa/environment.cjs').verify()
+const qaState=require('../qa/environment.cjs').verify()
 const assert=require('node:assert/strict'),http=require('node:http')
 const {makeToken,revokeSession}=require('../../lib/authGuard'),db=require('../../lib/db').default
 if(process.env.QA_DISPOSABLE!=='1'||new URL(process.env.DATABASE_URL).hostname!=='127.0.0.1')throw Error('Disposable local QA only')
 ;(async()=>{
- const token=await makeToken(),base=process.env.QA_BASE_URL||'http://localhost:3199',checks=[]
+ const token=await makeToken(),base=qaState.base,checks=[]
  const headers={Origin:base,'Content-Type':'application/json',Cookie:`admin_session=${token}`}
  try{
   for(const [path,body,status,media]of [

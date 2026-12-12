@@ -1,6 +1,6 @@
-require('../qa/environment.cjs').verify()
+const qaState=require('../qa/environment.cjs').verify()
 const assert=require('node:assert/strict'),fs=require('node:fs')
-const base=process.env.QA_BASE_URL||'http://localhost:3199',fixture=require('node:path').join(process.env.QA_STATE_DIR||require('node:os').tmpdir(),'outage.json')
+const base=qaState.base,fixture=require('node:path').join(require('../qa/private-files.cjs').privateDirectory(qaState.state,'outage'),'outage.json')
 if(process.env.QA_DISPOSABLE!=='1'||new URL(process.env.DATABASE_URL).hostname!=='127.0.0.1')throw Error('Disposable local QA only')
 ;(async()=>{
  const mode=process.argv[2]
@@ -14,11 +14,11 @@ if(process.env.QA_DISPOSABLE!=='1'||new URL(process.env.DATABASE_URL).hostname!=
     const row=(await db.query(sql,[slug])).rows[0];rows.push({kind,slug,id:row.id})
     assert.equal((await fetch(`${base}/${kind}/${slug}`)).status,200)
    }
-   fs.writeFileSync(fixture,JSON.stringify({rows,token:await makeToken()}),{mode:0o600})
+   fs.writeFileSync(fixture,JSON.stringify({rows,token:await makeToken()}),{flag:'wx',mode:0o600})
    console.log('PASS: synthetic published pages primed before disposable DB outage')
   }finally{await db.end()}
  }else if(mode==='verify'){
-  const {rows,token}=JSON.parse(fs.readFileSync(fixture));let count=0
+  const {rows,token}=JSON.parse(require('../qa/private-files.cjs').readPrivateFile(fixture));let count=0
   for(const route of ['/','/notes','/labs','/reports','/api/search','/api/reports',...rows.map(r=>`/${r.kind}/${r.slug}`),'/api/notes',...rows.map(r=>`/api/${r.kind}/${r.id}`),'/api/admin/evidence']){
    const res=await fetch(base+route,{headers:{Cookie:`admin_session=${token}`}})
    assert.equal(res.status,503,route);assert.match(res.headers.get('cache-control'),/no-store/)
@@ -30,7 +30,7 @@ if(process.env.QA_DISPOSABLE!=='1'||new URL(process.env.DATABASE_URL).hostname!=
   }
   console.log(`PASS: ${count} primed public/API/authenticated requests fail closed with 503/no-store during real PostgreSQL shutdown; process remains alive`)
  }else if(mode==='recover'){
-  const db=require('../../lib/db').default,{revokeSession}=require('../../lib/authGuard'),{rows,token}=JSON.parse(fs.readFileSync(fixture))
+  const db=require('../../lib/db').default,{revokeSession}=require('../../lib/authGuard'),{rows,token}=JSON.parse(require('../qa/private-files.cjs').readPrivateFile(fixture))
   try{
    for(const row of rows){assert.equal((await fetch(`${base}/${row.kind}/${row.slug}`)).status,200);await db.query(`DELETE FROM ${row.kind} WHERE id=$1`,[row.id])}
    await revokeSession({cookies:{admin_session:token}});fs.unlinkSync(fixture)

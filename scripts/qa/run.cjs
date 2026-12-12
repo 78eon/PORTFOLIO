@@ -1,5 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),net=require('node:net')
 const {randomBytes}=require('node:crypto'),{spawn,execFileSync}=require('node:child_process')
+const {readOpenLog}=require('./private-files.cjs')
 const root=path.resolve(__dirname,'../..'),privateRoot=path.join(root,'.qa','private'),results=path.join(root,'.qa','results')
 const mode=process.argv[2]||'integration'
 const allowed=['fast','all','extended','integration','security','api','storage','operations','migrations','e2e','accessibility','forms','design','assessment','independent-browser','legacy-compatibility']
@@ -19,14 +20,14 @@ for(const key of Object.keys(env))if(key.startsWith('PG'))delete env[key]
 function tool(name,args){return execFileSync(path.join(pgBin,name),args,{env,encoding:'utf8',timeout:60000,stdio:['ignore','pipe','pipe']})}
 function port(){return new Promise((resolve,reject)=>{const s=net.createServer();s.on('error',reject);s.listen(0,'127.0.0.1',()=>{const n=s.address().port;s.close(()=>resolve(n))})})}
 async function check(name,command,args,extra={}){
- const start=Date.now(),file=path.join(state,name+'.log'),fd=fs.openSync(file,'w',0o600)
+ const start=Date.now(),file=path.join(state,name+'.log'),fd=fs.openSync(file,'wx+',0o600)
  console.log('QA:',name)
  const child=spawn(command,args,{cwd:root,env:{...env,...extra},detached:process.platform!=='win32',stdio:['ignore',fd,fd]})
  activeChild=child
  const watchdog=setTimeout(()=>{try{process.kill(-child.pid,'SIGTERM')}catch{child.kill('SIGTERM')}},300000)
- let result
- try{result=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>resolve({code,signal}))})}finally{clearTimeout(watchdog);activeChild=null;fs.closeSync(fd)}
- const log=fs.readFileSync(file,'utf8'),count=log.match(/(?:ℹ |# )tests (\d+)/)
+ let result,log
+ try{result=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>resolve({code,signal}))});log=readOpenLog(fd)}finally{clearTimeout(watchdog);activeChild=null;fs.closeSync(fd)}
+ const count=log.match(/(?:ℹ |# )tests (\d+)/)
  summary.checks.push({name,passed:result.code===0,exit_code:result.code,duration_ms:Date.now()-start,...(count?{tests:Number(count[1])}:{})})
  if(result.code!==0){
   summary.checks.at(-1).failed_tests=log.split('\n').filter(line=>/^\s*(✖|not ok \d+)/.test(line)).slice(0,15).map(line=>line.replace(/[a-f0-9]{24,}/gi,'[redacted]').replace(/https?:\/\/\S+|[\w.+-]+@[\w.-]+/g,'[redacted]').slice(0,180))
@@ -84,6 +85,7 @@ for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{failed=true;clea
  summary.postgres=tool('postgres',['--version']).trim()
  await node('setup','scripts/security/setup-db.cjs')
  if(['fast','all'].includes(mode))await check('lint',process.execPath,['node_modules/eslint/bin/eslint.js'])
+ if(['fast','all','integration'].includes(mode))await check('private-files',process.execPath,['--test','scripts/qa/private-files-tests.cjs'])
  if(['fast','all','integration'].includes(mode)){await check('architecture',process.execPath,['scripts/qa/architecture.cjs']);await check('architecture-tests',process.execPath,['--test','scripts/qa/architecture-tests.cjs']);await tests()}
  if(['fast','all','integration','migrations'].includes(mode))await node('migrations','scripts/security/migration.cjs')
  if(['all','fast','integration'].includes(mode))await node('legacy-compatibility','scripts/qa/legacy-app-compat.cjs')

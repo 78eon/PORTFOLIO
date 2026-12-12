@@ -1,4 +1,5 @@
-require('../qa/environment.cjs').verify()
+const qaState = require('../qa/environment.cjs').verify()
+const providerRoot = require('../qa/private-files.cjs').privateDirectory(qaState.state, 'evidence-provider')
 if(new URL(process.env.QA_BASE_URL).port!=='3100')throw Error('Legacy suite requires owned QA_PORT=3100 fixture server; not part of current CI')
 if (process.env.QA_DISPOSABLE !== '1' || !process.env.QA_PASSWORD)
   throw Error('Disposable QA server required')
@@ -47,7 +48,7 @@ function ok(name, value) {
       const file = JSON.parse(
         fs.readFileSync(
           path.join(
-            '/tmp/evidence-provider',
+            providerRoot,
             crypto
               .createHash('sha256')
               .update(u.searchParams.get('public_id'))
@@ -68,10 +69,10 @@ function ok(name, value) {
       body: req.postDataBuffer(),
     }).formData()
     const file = form.get('file')
-    fs.mkdirSync('/tmp/evidence-provider', { recursive: true })
+    // Shared provider fixtures live only inside this owned private QA run.
     fs.writeFileSync(
       path.join(
-        '/tmp/evidence-provider',
+        providerRoot,
         crypto
           .createHash('sha256')
           .update(form.get('public_id'))
@@ -88,6 +89,7 @@ function ok(name, value) {
                 ? 'png'
                 : undefined,
       }),
+      { mode: 0o600, flag: 'wx' },
     )
     return route.fulfill({
       status: 200,
@@ -170,7 +172,7 @@ function ok(name, value) {
     .getByText(`qa-drop-${run}.png`, { exact: true })
     .waitFor()
   ok('drag-and-drop screenshot upload', true)
-  const directory = `/tmp/neon-evidence-directory-${run}`
+  const directory = fs.mkdtempSync(path.join(qaState.state, 'evidence-directory-'))
   fs.mkdirSync(directory + '/evidence', { recursive: true })
   fs.writeFileSync(
     directory + '/report.md',

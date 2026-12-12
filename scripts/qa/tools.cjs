@@ -14,6 +14,8 @@ const tools={
   if(!response.ok)throw Error('Official scanner download failed')
   const bytes=Buffer.from(await response.arrayBuffer())
   if(createHash('sha256').update(bytes).digest('hex')!==tool.sha256)throw Error('Scanner checksum mismatch')
+  // Only checksum-authenticated bytes reach disk; the filename/member below
+  // comes from the fixed registry, never from a remote response or archive name.
   const archive=path.join(directory,name+'.tar.gz');fs.writeFileSync(archive,bytes,{mode:0o600})
   execFileSync('tar',['-xzf',archive,'-C',directory,name]);fs.unlinkSync(archive);fs.chmodSync(binary,0o700)
   console.log('Installed checksum-verified',name,tool.version)
