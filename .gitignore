@@ -64,6 +64,13 @@ next-env.d.ts
 /CHANGE_REPORT.md
 /VALIDATION.md
 /CLAUDE.md
+/AGENTS.md
+/CONTRIBUTING.md
+/DESIGN.md
+/PRODUCT.md
+/docs/
+/scripts/qa/README.md
+/scripts/evidence-tests/README.md
 /docs/audit/
 /docs/qa/
 /docs/security/RISK_REGISTER.md

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reduce public documentation; preserve development and operations material privately.
+
 - Harden local QA file handling and URL assertions; restore readable source for security extraction.
 - Laboratory and technical-note publishing with preserved legacy permalinks.
 - Structured reports/findings, private working content and independent public editions.
@@ -19,4 +21,4 @@ Hosted release and provider verification are separate activities; no production 
 - Approved dark editorial styling with restrained monochrome report printing.
 - Interactive knowledge graph removed; `/lab` redirects to the field guide.
 - Cyber news and animal-based news categorisation deferred.
-- No hosted verification or production-readiness claim.
+- Production verification remains a separate release requirement.

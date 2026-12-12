@@ -1,41 +1,47 @@
-# NEON — Security Labs, Assessments & Field Notes
+# NEON — The Anatomy of Security
 
-A personal cybersecurity laboratory, assessment reporting workspace and technical
-knowledge base. Next.js Pages Router, React and PostgreSQL.
-Dark editorial screens and a separate light report-print layout.
+NEON is an independent cybersecurity laboratory, technical knowledge platform and
+security reporting workspace. It brings practical labs, Field Notes and structured
+assessment reports together in a dark editorial interface with a clean print layout.
 
-Features include lab and note publishing, structured assessment/audit reports,
-private working reports and separately authored public editions, authenticated
-previews, explicit publication/withdrawal, bounded public search, contact management
-and a24-specimen educational ecosystem field guide.
-No sample client engagements, professional achievements or production content are seeded.
+The ECOSYSTEM field guide uses 24 original animal illustrations as optional educational
+metaphors. They complement conventional security terminology and never replace findings,
+evidence or severity classifications.
 
-## Local setup
+## Capabilities
 
-Use Node24, PostgreSQL17 client/server tools, OpenSSL and a non-root Linux account.
+- Publish laboratories and technical notes with searchable public archives.
+- Author assessments and structured findings in a private Administrative Studio.
+- Maintain separate private working reports and explicitly authored public editions.
+- Preview, publish, withdraw and print approved content.
+
+## Development
+
+Built with Next.js, React and PostgreSQL. Use Node.js 24.21.0. Local integration tests
+also require PostgreSQL 18 server/client tools, OpenSSL and an unprivileged Linux account.
 
 ```sh
 npm ci
-cp .env.example .env.local
+npm run lint
+npm run test:unit
+npm run test:all
 ```
 
-Fill only local development settings; never commit that file. See
-[database setup](docs/DATABASE.md), [configuration](docs/ENVIRONMENT.md) and
-[testing](docs/TESTING.md). Docker Compose expects .env.development.local (copy the template there when using Compose)
-and provides a disposable neon_dev database;
-its setup credentials must never be used in hosted environments.
-Run `npm run dev` after completing local setup. Production builds use
-`npm run build` (Webpack); do not substitute another bundler without CSP validation.
+The full test runner creates and cleans up its own disposable database and local server.
+Playwright browser binaries must be installed with `npx playwright install chromium`;
+the extended PDF checks also require Poppler tools. Security assurance tools can be
+installed with `npm run qa:tools` on supported Linux systems.
 
-## Documentation
+Application runtime configuration is described by [.env.example](.env.example).
+Keep actual credentials outside Git. Use `npm run dev` for local development and
+`npm run build` for the production Webpack build. Hosted databases require a separately
+reviewed migration procedure; the local migration guard must remain enabled.
 
-- [Architecture](docs/ARCHITECTURE.md) and [API](docs/API.md)
-- [Publishing guide](docs/ADMINISTRATOR_GUIDE.md)
-- [Deployment](docs/DEPLOYMENT.md) and [operations](docs/OPERATIONS.md)
-- [CI](docs/CI_CD.md), [security](SECURITY.md) and [contributing](CONTRIBUTING.md)
-- [Product](PRODUCT.md), [design](DESIGN.md) and [security boundaries](docs/security/OVERVIEW.md)
+## Security and distribution
 
-Hosted/provider controls require separate verification. This source release is not
-a production-readiness certification or approval to store confidential client data.
-Report images/private client-document uploads are unsupported. Exported/downloaded
-copies cannot be recalled. Software and artwork are distributed without a project-level reuse licence; see [distribution notice](LICENSING.md).
+See [SECURITY.md](SECURITY.md) for responsible reporting and [LICENSING.md](LICENSING.md)
+for software and artwork terms. Third-party [font notices](public/fonts/FONT-SOURCES.md)
+remain applicable. Publication does not grant a project-level reuse licence.
+
+NEON does not claim security certification or approval to store confidential client
+assessments. Deployment and provider controls require independent verification.
