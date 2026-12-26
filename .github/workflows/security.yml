@@ -61,7 +61,7 @@ jobs:
           languages: javascript-typescript
           build-mode: none
           config-file: .github/codeql/config.yml
-      - uses: github/codeql-action/analyze@89716f1c7b395d312f59b6b513cd0a36c87abca5
+      - uses: github/codeql-action/analyze@43823006c2d6e078f030f23b810e689de02a1268
         with:
           output: ${{ runner.temp }}/neon-codeql
       - name: Block high severity results
